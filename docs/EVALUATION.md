@@ -25,6 +25,10 @@
 | R2-13 | 发布 | 资源缓存导致评委看到旧版本 | ✅ 已修复 | 静态资源加版本号参数 `?v=20261128c`（含所有子模块 import），发布即生效（见 §5） |
 | R2-14 | 双语 | 英文模式：在线讲解 + 英文离线兜底 | ✅ 通过 | 英文 prompt / 英文站内文案 / 英文加载态与降级说明 → `screenshots/08-english-mode.png` |
 | R2-15 | 发布 | **模块导出名不匹配导致整个应用不执行** | ✅ 已修复 | `AI_LEVELS_EN` 导出名写错 → ES 模块链接期失败 → 页面卡在"正在构建太阳系…"。已修复并由 `tools/check-module-exports.mjs` 在 CI 中永久拦截 |
+| R2-16 | AI 输出 | AI 输出的数字准确性 | ✅ 通过 | 47 条数字断言全部可追溯到站内事实（44 自动 + 3 人工核对），零幻觉 → `docs/AI-QUALITY-REPORT.md` |
+| R2-17 | AI 导览 | 导览不卡顿 + 字幕升级为 AI 文案 | ✅ 通过 | 站内文案立即上屏，AI 到达后升级并显示 `🤖 模型名` 徽章；慢响应不会串台 → `screenshots/10-ai-guided-tour.png` |
+| R2-18 | 交互 | 首屏引导首次出现、选行星后消失 | ✅ 通过 | 不遮挡任何控件，出现时弱化雷达 → `screenshots/09-first-run-guidance.png` |
+| R2-19 | 分发 | PWA 可安装（manifest + 图标 + 移动端 meta） | ✅ 通过 | 线上 manifest 200，theme-color / apple-touch-icon 齐备 |
 
 ---
 
