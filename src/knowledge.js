@@ -18,6 +18,11 @@ const K = {
       { q: "太阳表面温度大约是多少？", options: ["约 5500 ℃", "约 550 ℃", "约 55000 ℃"], answer: 0, explain: "约 5500 ℃，足够把地球表面烤得很热，但太阳核心温度还要高得多。" },
       { q: "太阳属于哪一类恒星？", options: ["G 型主序星", "红巨星", "白矮星"], answer: 0, explain: "G 型主序星——就像太阳这样，正在主序阶段稳定发光，靠氢聚变供能。" },
     ],
+    en: {
+      kid: "The Sun is a giant star — so big that about 1.3 million Earths could fit inside it. It glows and gives us light and warmth every single day.",
+      primary: "The Sun holds 99.86% of all the mass in the solar system. It is a G-type main-sequence star about 1.39 million km across — roughly 109 Earths side by side — with a surface near 5500 °C. Every second it fuses about 600 million tonnes of hydrogen into helium.",
+      teen: "The Sun is a G2V main-sequence star. Its core fuses hydrogen into helium through the proton-proton chain, consuming about 600 million tonnes of hydrogen per second. With a radius near 696,000 km and a photosphere around 5500 °C, it is still in the main sequence at roughly 4.6 billion years old.",
+    },
   },
   mercury: {
     kid: "水星是离太阳最近的小星球，小小的像个铁球。因为它没有空气帮忙保暖，白天被晒得特别烫，晚上又冷得发抖。",
@@ -30,6 +35,11 @@ const K = {
       { q: "水星绕太阳公转一周需要多久？", options: ["88 天", "687 天", "365 天"], answer: 0, explain: "只要 88 天，是八颗行星中最快的。" },
       { q: "水星昼夜温差极大的主要原因是？", options: ["表面是红色的", "几乎没有大气保温", "卫星特别多"], answer: 1, explain: "没有大气白天散热慢、夜间散热极快，温差才能拉到 600 K 以上。" },
     ],
+    en: {
+      kid: "Mercury is the smallest planet and the closest one to the Sun. It is like a little hot rock with no blanket around it — scorching in the day, freezing at night.",
+      primary: "Mercury is the smallest planet and the closest to the Sun, 0.39 AU away, and it races around its orbit in just 88 days. With almost no atmosphere, it swings from about 430 °C in daylight to -170 °C at night — the biggest temperature swing in the solar system.",
+      teen: "Mercury completes an orbit in only 88 Earth days at 0.39 AU. Lacking a substantial atmosphere, its surface temperature varies by more than 600 K between roughly 430 °C and -170 °C. Its perihelion precession was famously used as a test of general relativity.",
+    },
   },
   venus: {
     kid: "金星是地球的姐妹星球，金灿灿的。可它太热了，表面有 465℃，比水星还烫！因为它的空气太厚，热量跑不出去。",
@@ -42,6 +52,11 @@ const K = {
       { q: "金星表面温度大约是多少？", options: ["165 ℃", "465 ℃", "46 ℃"], answer: 1, explain: "约 465 ℃，足以熔化铅。" },
       { q: "金星比水星还热，主要因为什么？", options: ["它离太阳最近", "厚重大气造成温室效应", "它有巨大的火山"], answer: 1, explain: "厚二氧化碳大气让热量进得来出不去，这就是失控温室效应。" },
     ],
+    en: {
+      kid: "Venus is Earth's twin in size, but it is far hotter — about 465 °C. Its air is so thick that heat can never escape, like a blanket that keeps getting warmer.",
+      primary: "Venus is the hottest planet in the solar system at about 465 °C — hotter than Mercury, which is actually closer to the Sun. The cause is its thick carbon-dioxide atmosphere, which traps heat in a runaway greenhouse effect. It also spins backwards, almost upside down.",
+      teen: "Venus's surface reaches roughly 465 °C owing to a runaway greenhouse effect in its dense CO2 atmosphere — hotter than Mercury despite being farther out. Its rotation is retrograde, with an axial tilt near 177.4°, so its solar day is longer than its year.",
+    },
   },
   earth: {
     kid: "地球是我们的家！表面有 71% 都是水，所以从太空看是蓝蓝的，叫「蓝色星球」。它有空气和磁场，帮我们挡住太阳的坏脾气。",
@@ -54,6 +69,11 @@ const K = {
       { q: "地球的自转轴倾角大约是多少？", options: ["0°", "23.4°", "97.8°"], answer: 1, explain: "约 23.4°，正是这个倾角带来四季更替。" },
       { q: "地球有几颗天然卫星？", options: ["0 颗", "1 颗（月球）", "2 颗"], answer: 1, explain: "1 颗——月球。" },
     ],
+    en: {
+      kid: "Earth is our home! About 71% of it is covered in water, so it looks blue from space. Its air and magnetic field protect us from the Sun's bad weather.",
+      primary: "Earth is the only planet known to have life, and about 71% of it is covered by liquid water. It sits 1 AU from the Sun and takes 365 days to go around once. Its axis is tilted 23.4°, which is exactly what gives us the seasons.",
+      teen: "Earth is the only world known to host life, with roughly 71% of its surface covered by liquid water. At 1 AU it orbits in 365.25 days, and an axial tilt of 23.44° produces seasonal change. Convection in its liquid iron outer core generates the magnetic field that shields the surface from the solar wind.",
+    },
   },
   mars: {
     kid: "火星是一颗红红的星球，因为它身上长了像铁锈一样的东西。它上面有太阳系最高的火山，叫奥林帕斯山！还有两颗小卫星。",
@@ -66,6 +86,11 @@ const K = {
       { q: "太阳系最高的火山位于哪颗行星？", options: ["地球", "火星", "水星"], answer: 1, explain: "火星的奥林帕斯山，高约 22 km，是太阳系已知最高的火山。" },
       { q: "火星绕太阳公转一周大约需要多少天？", options: ["687 天", "88 天", "225 天"], answer: 0, explain: "687 天——大约是地球一年半。" },
     ],
+    en: {
+      kid: "Mars is a red planet, because it has rusty stuff all over it. It also has the tallest volcano in the whole solar system — Olympus Mons — and two tiny moons.",
+      primary: "Mars looks red because its surface is covered in iron oxide, like rust. It is 1.52 AU from the Sun and takes 687 days to orbit, and its axis tilts 25.2°. It has two small moons and the tallest volcano in the solar system, Olympus Mons.",
+      teen: "Mars appears red due to iron oxide in its regolith. At 1.52 AU it has an orbital period of 686.98 days and an axial tilt of 25.19°. Olympus Mons rises roughly 22 km — the tallest known volcano in the solar system — likely built by hotspot volcanism in a low-gravity environment.",
+    },
   },
   jupiter: {
     kid: "木星是最大的行星，能装下一千多个地球！它身上有个大红斑，那是刮了几百年的超级大风暴，比地球还大。",
@@ -78,6 +103,11 @@ const K = {
       { q: "木星著名的大红斑是什么？", options: ["一座活火山", "持续数百年的巨型风暴", "一个撞击坑"], answer: 1, explain: "它是一个刮了至少 350 年的反气旋风暴。" },
       { q: "木星距太阳大约多少？", options: ["5.2 AU", "1.52 AU", "9.58 AU"], answer: 0, explain: "5.2 AU，在小行星带外面。" },
     ],
+    en: {
+      kid: "Jupiter is the biggest planet — more than 1,300 Earths could fit inside it! It has a huge red spot that is a storm bigger than our whole planet.",
+      primary: "Jupiter is the largest planet, a gas giant that could fit more than 1,300 Earths inside it. It is 5.2 AU from the Sun and takes 11.9 years to go around once. Its Great Red Spot is a storm that has raged for hundreds of years, and it has 95 or more moons.",
+      teen: "Jupiter's mass is about 318 times Earth's and exceeds twice the combined mass of the other seven planets. At 5.2 AU it orbits in 11.86 years. Its Great Red Spot is a long-lived anticyclonic storm wide enough to contain roughly 1.3 Earths.",
+    },
   },
   saturn: {
     kid: "土星戴着一圈漂亮的大光环！那些环其实是无数冰块和小石头，像撒了一圈饼干碎，绕着它转。",
@@ -90,6 +120,11 @@ const K = {
       { q: "为什么说土星「理论上能浮在水面上」？", options: ["它的平均密度比水小", "它表面全是水", "它的体积特别小"], answer: 0, explain: "0.687 g/cm³，比水还轻。" },
       { q: "土星距太阳大约多少？", options: ["5.2 AU", "9.58 AU", "19.2 AU"], answer: 1, explain: "9.58 AU，公转一圈要 29.5 年。" },
     ],
+    en: {
+      kid: "Saturn wears a beautiful ring! The rings are made of billions of pieces of ice and rock — like a giant ring of frozen crumbs going around the planet.",
+      primary: "Saturn is famous for its spectacular rings, made of countless ice particles and rocky chunks stretching tens of thousands of km. It is 9.58 AU from the Sun and takes 29.5 years to orbit. Its density is so low that, in theory, it would float on water.",
+      teen: "Saturn's rings span roughly 280,000 km and consist mainly of water ice and silicate particles — a thin, flat ring with no self-gravity of its own. Saturn's mean density of about 0.687 g/cm³ is lower than water, and Titan, its largest moon, has a thick nitrogen atmosphere with methane lakes.",
+    },
   },
   uranus: {
     kid: "天王星是躺着转的！它的身体几乎横着倒，像个滚动的球。颜色是淡淡的蓝绿色，可漂亮了。",
@@ -102,6 +137,11 @@ const K = {
       { q: "天王星看起来是什么颜色？", options: ["青蓝色", "深红色", "金黄色"], answer: 0, explain: "大气甲烷吸收红光，留下青蓝色。" },
       { q: "天王星公转一周大约多少年？", options: ["11.9 年", "84 年", "164.8 年"], answer: 1, explain: "84 年，在外太阳系待一辈子。" },
     ],
+    en: {
+      kid: "Uranus lies down and rolls! Its axis is tipped so far over that it spins almost on its side, like a rolling ball. It glows a soft blue-green.",
+      primary: "Uranus is an ice giant tipped about 98° on its side — it rolls around the Sun rather than spinning upright. It is 19.2 AU away and takes 84 years to orbit. Methane in its atmosphere soaks up red light, making it look blue-green, and it has 28 moons.",
+      teen: "Uranus's axial tilt of about 97.77° means its poles experience roughly 42-year stretches of continuous day and continuous night. Methane in its atmosphere absorbs red light, giving the planet its cyan colour. At 19.2 AU, it takes about 84 years to orbit the Sun.",
+    },
   },
   neptune: {
     kid: "海王星是离太阳最远的行星，蓝蓝的。它风大得吓人——风速能超过每小时 2000 公里，比地球上的台风猛十倍！",
@@ -114,6 +154,11 @@ const K = {
       { q: "海王星上的风速可达到多少？", options: ["约 200 km/h", "超过 2000 km/h", "约 20 km/h"], answer: 1, explain: "超过 2000 km/h，是太阳系之最。" },
       { q: "海王星公转一周大约需要多少年？", options: ["84 年", "164.8 年", "248 年"], answer: 1, explain: "164.8 年，从发现至今还没转完一圈。" },
     ],
+    en: {
+      kid: "Neptune is the farthest planet, and it is deep blue. Its winds are the strongest in the solar system — over 2000 km/h, ten times fiercer than a hurricane on Earth!",
+      primary: "Neptune is the most distant planet, 30.1 AU away, and takes 164.8 years to orbit — it has not finished a single lap since it was discovered in 1846. It is a deep-blue ice giant with the strongest winds in the solar system, reaching over 2000 km/h.",
+      teen: "Neptune lies about 30.1 AU from the Sun with an orbital period of 164.8 years and a rotation period of roughly 16 hours. Its winds reach about 2100 km/h, the fastest in the solar system. Voyager 2's 1989 flyby revealed the Great Dark Spot and the retrograde moon Triton.",
+    },
   },
   ceres: {
     kid: "谷神星是小行星带里最大的一块石头，也是内太阳系唯一的小矮行星。它表面藏着冰，是有水的重要线索。",
@@ -126,6 +171,11 @@ const K = {
       { q: "谷神星的直径大约是多少？", options: ["约 940 km", "约 94 km", "约 9400 km"], answer: 0, explain: "约 940 km，是主带最大的天体。" },
       { q: "「黎明号」（Dawn）探测器近距离造访过哪个天体？", options: ["谷神星", "海王星", "水星"], answer: 0, explain: "2015 年飞抵谷神星，也是唯一造访过矮行星的探测器。" },
     ],
+    en: {
+      kid: "Ceres is the biggest rock in the asteroid belt and the only dwarf planet closer to the Sun than Jupiter. There is ice inside it — a big clue about water in space.",
+      primary: "Ceres is the largest object in the asteroid belt and the only dwarf planet in the inner solar system, 2.77 AU from the Sun and about 940 km across. Water ice sits on its surface, and the Dawn spacecraft visited it up close in 2015.",
+      teen: "With a diameter of roughly 939 km, Ceres is the largest body in the main belt and shows hydrated minerals and surface water ice. The Dawn spacecraft's 2015 arrival revealed sodium-carbonate deposits consistent with a briny interior.",
+    },
   },
   pluto: {
     kid: "冥王星以前被叫作第九大行星，现在叫矮行星。它有个亮亮的心形冰原，叫汤博区，是「新视野号」第一个看到的。",
@@ -138,6 +188,11 @@ const K = {
       { q: "冥王星公转一周大约需要多少年？", options: ["248 年", "164.8 年", "84 年"], answer: 0, explain: "248 年——从 1930 年被发现到现在还没转完一半。" },
       { q: "冥王星上心形的冰原叫什么？", options: ["汤博区", "大红斑", "卡西尼缝"], answer: 0, explain: "汤博区（Tombaugh Regio），以发现冥王星的汤博命名。" },
     ],
+    en: {
+      kid: "Pluto used to be called the ninth planet, but now it is a dwarf planet. It has a bright, heart-shaped ice area called the Tombaugh Regio, and New Horizons saw it first.",
+      primary: "Pluto was reclassified as a dwarf planet in 2006. It is 39.5 AU from the Sun and takes 248 years to orbit, and its axis is tilted 122.5° so it spins almost upside down. Its famous heart-shaped Tombaugh Regio was first seen clearly by New Horizons in 2015.",
+      teen: "Pluto was reclassified as a dwarf planet by the IAU in 2006. At roughly 39.5 AU its orbital period is 247.94 years, with a 6.39-day rotation and an axial tilt near 122.5°. New Horizons' 2015 flyby revealed the nitrogen-ice heart of the Tombaugh Regio.",
+    },
   },
 };
 
@@ -145,8 +200,14 @@ const K = {
 export const KNOWLEDGE = K;
 
 /** 取某个天体的离线讲解文案（按深度档位），取不到则用站内 desc 兜底 */
-export function offlineExplain(body, levelKey) {
+export function offlineExplain(body, levelKey, lang) {
   const entry = K[String(body.enName || "").toLowerCase()];
+  if (lang === "en") {
+    if (entry && entry.en && entry.en[levelKey]) return entry.en[levelKey];
+    // 英文兜底：用站内英文描述 + 参数拼一段朴素讲解
+    const stats = (body.stats || []).map(([, v]) => v).join(", ");
+    return `${body.enDesc || ""}${stats ? " Known figures: " + stats + "." : ""}`;
+  }
   if (entry && entry[levelKey]) return entry[levelKey];
   // 兜底：没有专属文案时，用站内描述 + 参数拼一段朴素讲解
   const stats = (body.stats || []).map(([k, v]) => `${k}${v}`).join("、");
@@ -154,9 +215,19 @@ export function offlineExplain(body, levelKey) {
 }
 
 /** 取某个天体的离线题库（固定 3 道单选） */
-export function offlineQuiz(body) {
+export function offlineQuiz(body, lang) {
   const entry = K[String(body.enName || "").toLowerCase()];
   if (!entry || !entry.quiz) return [];
+  if (lang === "en") {
+    // 英文离线题库（若未收录则返回空，由上层回退提示）
+    if (!entry.quizEn) return [];
+    return entry.quizEn.map((t) => ({
+      q: t.q,
+      options: t.options.slice(),
+      answer: t.answer,
+      explain: t.explain,
+    }));
+  }
   return entry.quiz.map((t) => ({
     q: t.q,
     options: t.options.slice(),

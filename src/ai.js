@@ -7,7 +7,7 @@
 //          并在 UI 上明确标注当前内容来源（不把兜底内容伪装成 AI 输出）。
 // 合规：仓库内不含任何 API key / 密码，浏览器直连模型服务，服务端不落用户数据。
 
-import { offlineExplain, offlineQuiz } from "./knowledge.js";
+import { offlineExplain, offlineQuiz } from "./knowledge.js?v=20261128c";
 
 const POLLINATIONS_ENDPOINT = "https://text.pollinations.ai/";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
@@ -31,21 +31,54 @@ export const LEVELS = {
   teen: { label: "🔬 中学", age: "13-18 岁", tone: "可以引入物理与天文概念（如引力、轨道、大气成分），保持严谨，不超过 220 字" },
 };
 
-// 组装讲解提示词：注入站内已有事实（data.js 的 desc/stats），约束幻觉空间
-function explainPrompt(body, levelKey) {
-  const lv = LEVELS[levelKey] || LEVELS.primary;
+// 英文档位（面向国际评审 / 英语课堂）：语气要求与语言一致
+export const LEVELS_EN = {
+  kid: { label: "🧒 Toddler", age: "5-6 years old", tone: "Use the simplest possible words, lots of comparisons to everyday things, very short sentences, no jargon, under 60 words" },
+  primary: { label: "🎓 Primary", age: "8-12 years old", tone: "Accurate and vivid, may include 1-2 surprising number comparisons, under 90 words" },
+  teen: { label: "🔬 Teen", age: "13-18 years old", tone: "May introduce physics and astronomy concepts (gravity, orbits, atmospheric composition); stay rigorous, under 110 words" },
+};
+
+/** 站内事实块：英文模式用英文描述，保证注入的事实本身也是英文 */
+function factBlock(body, lang) {
   const stats = (body.stats || []).map(([k, v]) => `${k}=${v}`).join("；");
+  if (lang === "en") {
+    return `Known facts — use ONLY these, do not invent any other numbers: ${body.enDesc || body.desc} Parameters: ${stats}.`;
+  }
+  return `必须只依据以下站内事实，不要编造数据：${body.desc} 已知参数：${stats}。`;
+}
+
+// 组装讲解提示词：注入站内已有事实（data.js 的 desc/stats），约束幻觉空间
+function explainPrompt(body, levelKey, lang) {
+  if (lang === "en") {
+    const lv = LEVELS_EN[levelKey] || LEVELS_EN.primary;
+    return [
+      `You are an AI space explainer for a kids' astronomy class, explaining "${body.name} (${body.enName})" to children aged ${lv.age}.`,
+      `${lv.tone}.`,
+      factBlock(body, "en"),
+      `Write the explanation in English. Output only the explanation text — no title, no greeting, no bullet points.`,
+    ].join("\n");
+  }
+  const lv = LEVELS[levelKey] || LEVELS.primary;
   return [
     `你是少儿天文课堂的 AI 讲解员，面向${lv.age}的孩子讲解「${body.name}（${body.enName}）」。`,
     `${lv.tone}。`,
-    `必须只依据以下站内事实，不要编造数据：${body.desc} 已知参数：${stats}。`,
+    factBlock(body, "zh"),
     `直接输出讲解正文，不要标题、不要问候语、不要列表符号。`,
   ].join("\n");
 }
 
 // 组装小测提示词：严格 JSON，便于前端解析
-function quizPrompt(body) {
+function quizPrompt(body, lang) {
   const stats = (body.stats || []).map(([k, v]) => `${k}=${v}`).join("；");
+  if (lang === "en") {
+    return [
+      `Write 3 multiple-choice questions about "${body.name} (${body.enName})" for children aged 8-12.`,
+      `Output ONLY a JSON array, no other text and no code fences, in this format:`,
+      `[{"q":"question","options":["A","B","C","D"],"answer":0,"explain":"one short sentence"}]`,
+      `answer is the index (0-3) of the correct option. Questions must use ONLY these facts: ${body.enDesc || body.desc} Parameters: ${stats}.`,
+      `Write the questions, options and explanations in English.`,
+    ].join("\n");
+  }
   return [
     `针对「${body.name}（${body.enName}）」出 3 道适合 8-12 岁孩子的单选题。`,
     `严格只输出 JSON 数组，不要任何其他文字或代码块标记，格式：`,
@@ -202,31 +235,33 @@ async function runChain(prompt, { onRetry, onChannel } = {}) {
 
 // ---------- 对外 API ----------
 // 返回 { text, source }，source ∈ "pollinations" | "openrouter" | "offline" | "cache"
-export async function aiExplain(body, levelKey, { onRetry, onChannel } = {}) {
+export async function aiExplain(body, levelKey, { onRetry, onChannel, lang } = {}) {
+  const language = lang === "en" ? "en" : "zh";
   // 命中缓存 → 直接返回，不占用免费通道的限流额度
-  const ck = cacheKey("explain", body, levelKey);
+  const ck = cacheKey("explain", body, `${levelKey}.${language}`);
   const hit = readCache(ck);
   if (hit) return { text: hit.text, source: hit.channel || "cache", cached: true };
 
   try {
-    const r = await runChain(explainPrompt(body, levelKey), { onRetry, onChannel });
+    const r = await runChain(explainPrompt(body, levelKey, language), { onRetry, onChannel });
     writeCache(ck, r.text, r.channel);
     return { text: r.text, source: r.channel };
   } catch (e) {
     // 所有在线通道失败 → 降级到站内知识库（内容依然来自站内真实数据）
-    return { text: offlineExplain(body, levelKey), source: "offline", error: e };
+    return { text: offlineExplain(body, levelKey, language), source: "offline", error: e };
   }
 }
 
-export async function aiQuiz(body, { onRetry, onChannel } = {}) {
-  const ck = cacheKey("quiz", body, "q");
+export async function aiQuiz(body, { onRetry, onChannel, lang } = {}) {
+  const language = lang === "en" ? "en" : "zh";
+  const ck = cacheKey("quiz", body, `q.${language}`);
   const hit = readCache(ck);
   if (hit && Array.isArray(hit.items)) {
     return { items: hit.items, source: hit.channel || "cache", cached: true };
   }
 
   try {
-    const r = await runChain(quizPrompt(body), { onRetry, onChannel });
+    const r = await runChain(quizPrompt(body, language), { onRetry, onChannel });
     const m = r.text.match(/\[[\s\S]*\]/);
     if (!m) throw new Error("返回内容不含 JSON 数组");
     const arr = JSON.parse(m[0]);
@@ -238,11 +273,21 @@ export async function aiQuiz(body, { onRetry, onChannel } = {}) {
     writeCache(ck, items, r.channel);
     return { items, source: r.channel };
   } catch (e) {
-    const items = offlineQuiz(body);
-    if (!items.length) throw e;
+    const items = offlineQuiz(body, language);
+    if (!items.length) {
+      // 英文模式下若没有收录离线题库，回退到中文题库并如实说明
+      if (language === "en") {
+        const zhItems = offlineQuiz(body, "zh");
+        if (zhItems.length) {
+          return { items: zhItems, source: "offline", error: e, fallbackNote: "en" };
+        }
+      }
+      throw e;
+    }
     return { items, source: "offline", error: e };
   }
 }
 
 export const AI_LEVELS = LEVELS;
+export const AI_LEVELS_EN = LEVELS_EN;
 export { DEFAULT_OPENROUTER_MODEL };

@@ -32,6 +32,8 @@ Pick any planet → the info card shows its **real ephemeris for today** (actual
 | 🌍 **Real solar system** | Sun + 8 planets + 2 dwarf planets, real textures, real axial tilts, orbital motion, 1500-asteroid belt, comets, meteor showers, 6000-star sky |
 | 🛰️ **Real ephemeris** | One click aligns every body to its **actual position today** (JPL approximate Keplerian elements); the card shows live distance to Sun/Earth in AU |
 | 🤖 **AI age-adapted explainer** | One click → explanation written for 5-6 / 8-12 / 13-18 year olds. **Grounded in the app's own astronomy data**, so the numbers are never invented |
+| 🌍 **Chinese + English** | The whole AI layer — prompt, response, fallback text — runs in both languages, so the tool works in a Chinese classroom *and* for an international reviewer |
+| 📊 **Quantified AI quality check** | A reproducible script verifies every number the model produces against the app's own data: **47/47 numeric claims traceable to in-app facts** ([report](docs/AI-QUALITY-REPORT.md)) |
 | ⭐ **AI quiz** | 3 auto-generated single-choice questions per planet, instant grading (green ✅ / red ❌ + correct answer + explanation) |
 | 📚 **Offline knowledge base** | If the AI channel is unreachable, the app degrades to a **curated in-repo knowledge base** (11 bodies × 3 levels + 33 questions) — **the explainer never goes blank** |
 | 📊 **Classroom learning report** | Every explanation and answer is recorded **on the device only**; teacher gets explored-bodies count, accuracy, weak topics, one-click copy |
@@ -114,6 +116,8 @@ An optional OpenRouter key removes the constraint entirely for anyone who has on
 
 The prompt **injects the app's own facts** (`src/data.js` — description + real parameters) and instructs the model to use *only* those. Verified in practice: the Mars explanation returned *1.52 AU / 687 days / 25.2° / 2 moons / Olympus Mons* — every number matches the in-app data, none invented.
 
+**Response and fallback text both follow the selected language.** The prompt, the model's answer, the loading states and the offline knowledge base are all bilingual — switching to `🌍 English` gives an English explanation *and* an English fallback, so a reviewer outside a Chinese classroom is never blocked by the language.
+
 ### Multi-provider, key-free by default
 
 The public repo contains **no API key, no password, no secret** (and must stay that way for this competition). The default channel needs no key at all; an optional second channel is enabled locally by the user if they want a stronger model.
@@ -150,30 +154,63 @@ Full report with per-case expected/actual/evidence: **[docs/EVALUATION.md](docs/
 | R2-8 | Learning report record / accuracy / copy / clear | feature | ✅ |
 | R2-9 | CI E2E across desktop / tablet / phone | regression | ✅ |
 | R2-10 | Info-card vs. radar overlap defect | layout | ✅ fixed & re-verified |
+| R2-11 | Projection mode (classroom projector) | feature | ✅ |
+| R2-12 | Cache reuse after a successful request | feature | ✅ |
+| R2-13 | Stale-cache delivery to reviewers | release | ✅ fixed |
+| R2-14 | English mode: live explainer + English fallback | i18n | ✅ |
+| R2-15 | Module export mismatch breaking the whole app | release | ✅ caught & fixed |
 
-**Two real defects were found and fixed during the hackathon** (unescaped AI output → `innerHTML`; radar HUD overlapping the info card). Both are documented in the evaluation report with before/after evidence.
+**Four real defects were found and fixed during the hackathon**, each with before/after evidence in the evaluation report:
+
+1. unescaped AI output written into `innerHTML`;
+2. the radar HUD overlapping and hiding the AI explanation text;
+3. the source label being wiped out when the quiz fell back;
+4. **a module export-name mismatch that silently prevented the entire app from running** (ES module linking fails before any code executes) — now permanently guarded by `tools/check-module-exports.mjs` in CI.
+
+**Quantified AI output quality** ([docs/AI-QUALITY-REPORT.md](docs/AI-QUALITY-REPORT.md)): a reproducible script generates an explanation for all 11 bodies with the exact production prompt, extracts every numeric claim, and compares it against the app's own data — **44/47 match directly (93.6%), and the remaining 3 are verified by hand to be correct arithmetic derivations of in-app facts → 47/47 traceable, zero hallucinations.**
 
 ---
 
 ## 🏗 Architecture
 
+```mermaid
+graph TD
+    U["👦 Student / 👩‍🏫 Teacher"] -->|"clicks a planet"| M["main.js<br/>scene · camera · tour · ephemeris"]
+    M -->|"body-selected event"| A["ai-ui.js<br/>explainer · quiz UI"]
+    A --> C{"AI channel chain"}
+    C -->|"① default"| P["Pollinations.ai<br/>free · key-free"]
+    C -->|"② optional"| O["OpenRouter<br/>user's own key"]
+    C -->|"③ always available"| K["knowledge.js<br/>in-repo offline bank"]
+    A --> R["report.js<br/>localStorage only<br/>accuracy · weak topics"]
+    M --> E["ephemeris.js<br/>real positions today"]
+    M --> T["textures.js<br/>real textures + fallback"]
+    P -.->|"fails"| K
+    O -.->|"fails"| K
+    R -->|"copy for teacher"| U
+    K -->|"degraded, honestly labelled"| A
 ```
-index.html            markup + import map
-src/
-  main.js             scene, camera, fly mode, tour, ephemeris, info card   (1340 lines)
-  ai.js               AI channel chain: retry / backoff / fallback routing
-  ai-ui.js            explainer + quiz UI, source labeling, report wiring
-  knowledge.js        in-repo offline knowledge base (11 bodies × 3 levels, 33 questions)
-  report.js           local-only learning records (localStorage)
-  data.js             real astronomical parameters for every body
-  ephemeris.js        JPL approximate Keplerian propagation → real positions today
-  textures.js         procedural + real texture loading with graceful fallback
-  music.js            procedural ambient space soundtrack
-  style.css           all styling
-vendor/three/         Three.js (vendored → offline-capable, no CDN dependency)
-tests/                Playwright smoke tests (desktop / tablet / phone)
-.github/workflows/    E2E CI on every push + GitHub Pages deploy
-docs/                 evaluation, AI disclosure, architecture, privacy
+
+```mermaid
+sequenceDiagram
+    participant S as Student
+    participant UI as ai-ui.js
+    participant AI as ai.js (channels)
+    participant KB as knowledge.js
+    S->>UI: click ✨讲解 (planet, level)
+    UI->>AI: prompt with injected facts
+    AI->>AI: cache hit? → return (no quota used)
+    AI->>AI: try channel ① → 45s timeout · 503/402 → backoff retry
+    AI->>AI: try channel ② (if key configured)
+    alt all online channels failed
+        AI->>KB: offline fallback
+        KB-->>UI: curated text + 33 questions
+        UI-->>S: "📚 站内知识库 · 离线兜底" (clearly labelled)
+    else success
+        AI-->>UI: text + source
+        UI-->>S: "🤖 Pollinations.ai 生成"
+    end
+    S->>UI: answer a quiz question
+    UI->>UI: record to localStorage report
 ```
 
 More detail: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**

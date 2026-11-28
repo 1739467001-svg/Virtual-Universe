@@ -19,6 +19,11 @@ jobs:
       - name: 安装依赖
         run: npm install
 
+      # 链接期自检：ES module 的导入名对不上会导致整个模块图不执行（页面静默卡死），
+      # 这类问题必须由机器拦截，不能靠人工点击碰运气。
+      - name: 模块导出一致性自检
+        run: node tools/check-module-exports.mjs
+
       - name: 安装 Chromium（含系统依赖）
         run: npx playwright install --with-deps chromium
 

@@ -4,8 +4,8 @@
 // 失败路径（R5 证据）：所有在线通道超时/503 → 自动退避重试 → 切换下一通道 →
 //          仍失败则降级到站内知识库并给出明确提示；主功能（漫游/信息卡）完全不受影响。
 
-import { aiExplain, aiQuiz, AI_LEVELS, getOpenRouterConfig, saveOpenRouterConfig } from "./ai.js";
-import { markExplained, recordAnswer, getReport, reportText, clearReport } from "./report.js";
+import { aiExplain, aiQuiz, AI_LEVELS, AI_LEVELS_EN, getOpenRouterConfig, saveOpenRouterConfig } from "./ai.js?v=20261128c";
+import { markExplained, recordAnswer, getReport, reportText, clearReport } from "./report.js?v=20261128c";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -16,12 +16,21 @@ const els = {
   reportBtn: $("ai-report-btn"),
   report: $("ai-report"),
   level: $("ai-level"),
+  lang: $("ai-lang"),
   channel: $("ai-channel"),
   orKey: $("or-key"),
   orModel: $("or-model"),
   orSave: $("or-save"),
   orStatus: $("or-status"),
 };
+
+// 当前讲解语言：zh（中文课堂）/ en（国际评审与英语课堂）
+function currentLang() {
+  return els.lang && els.lang.value === "en" ? "en" : "zh";
+}
+function levelsFor(lang) {
+  return lang === "en" ? AI_LEVELS_EN : AI_LEVELS;
+}
 
 let currentBody = null;
 let explainSeq = 0; // 防止连点/换星导致的旧响应覆盖新卡片
@@ -62,22 +71,33 @@ async function runExplain() {
   if (!currentBody) return;
   const seq = ++explainSeq;
   const levelKey = els.level.value;
-  const lv = AI_LEVELS[levelKey] || AI_LEVELS.primary;
+  const lang = currentLang();
+  const lv = (levelsFor(lang)[levelKey] || levelsFor(lang).primary);
+  const en = lang === "en";
   els.quiz.classList.add("hidden");
   els.quiz.innerHTML = "";
   els.output.classList.remove("hidden");
   els.output.classList.remove("ai-error");
-  els.output.innerHTML = `<span class="ai-status">🛰 正在连接 AI 讲解员（${lv.label} 模式）…</span>`;
+  els.output.innerHTML = en
+    ? `<span class="ai-status">🛰 Connecting to the AI explainer (${lv.label} mode)…</span>`
+    : `<span class="ai-status">🛰 正在连接 AI 讲解员（${lv.label} 模式）…</span>`;
   setBusy(true);
   try {
     const res = await aiExplain(currentBody, levelKey, {
+      lang,
       onChannel: (name) => {
-        if (seq === explainSeq) els.output.innerHTML = `<span class="ai-status">🛰 正在通过 ${escapeHtml(name)} 生成讲解…</span>`;
+        if (seq === explainSeq) {
+          els.output.innerHTML = en
+            ? `<span class="ai-status"> Generating the explanation via ${escapeHtml(name)}…</span>`
+            : `<span class="ai-status">🛰 正在通过 ${escapeHtml(name)} 生成讲解…</span>`;
+        }
       },
       onRetry: (name, n, rateLimited) => {
         if (seq === explainSeq) {
           els.output.innerHTML = rateLimited
-            ? `<span class="ai-status">⏳ 免费通道限流中（每 IP 每 45 秒 1 次），正在等待后重试…</span>`
+            ? en
+              ? `<span class="ai-status">⏳ Free channel rate-limited (1 reply per IP per 45s) — waiting before retry…</span>`
+              : `<span class="ai-status">⏳ 免费通道限流中（每 IP 每 45 秒 1 次），正在等待后重试…</span>`
             : `<span class="ai-status">🛰 ${escapeHtml(name)} 信号不稳，第 ${n} 次重试…</span>`;
         }
       },
@@ -85,7 +105,9 @@ async function runExplain() {
     if (seq !== explainSeq) return; // 已切到其他天体，丢弃过期响应
     const note =
       res.source === "offline"
-        ? `<p class="ai-note">在线 AI 通道暂时不可达，已自动切换到站内知识库（内容同样来自本项目的真实天文数据）。</p>`
+        ? en
+          ? `<p class="ai-note">The online AI channel was unreachable, so the app fell back to its in-repo knowledge base (same real astronomy data as the app).</p>`
+          : `<p class="ai-note">在线 AI 通道暂时不可达，已自动切换到站内知识库（内容同样来自本项目的真实天文数据）。</p>`
         : "";
     els.output.innerHTML = `${sourceTag(res.source, res.cached)}<p>${escapeHtml(res.text)}</p>${note}`;
     markExplained(currentBody);
@@ -140,19 +162,30 @@ function renderQuiz(items) {
 async function runQuiz() {
   if (!currentBody) return;
   const seq = ++quizSeq;
+  const lang = currentLang();
+  const en = lang === "en";
   els.output.classList.add("hidden");
   els.quiz.classList.remove("hidden");
-  els.quiz.innerHTML = `<span class="ai-status">⭐ AI 正在出题…</span>`;
+  els.quiz.innerHTML = en
+    ? `<span class="ai-status">⭐ The AI is writing questions…</span>`
+    : `<span class="ai-status">⭐ AI 正在出题…</span>`;
   setBusy(true);
   try {
     const res = await aiQuiz(currentBody, {
+      lang,
       onChannel: (name) => {
-        if (seq === quizSeq) els.quiz.innerHTML = `<span class="ai-status">⭐ 正在通过 ${escapeHtml(name)} 出题…</span>`;
+        if (seq === quizSeq) {
+          els.quiz.innerHTML = en
+            ? `<span class="ai-status">⭐ Writing questions via ${escapeHtml(name)}…</span>`
+            : `<span class="ai-status">⭐ 正在通过 ${escapeHtml(name)} 出题…</span>`;
+        }
       },
       onRetry: (name, n, rateLimited) => {
         if (seq === quizSeq) {
           els.quiz.innerHTML = rateLimited
-            ? `<span class="ai-status">⏳ 免费通道限流中（每 IP 每 45 秒 1 次），正在等待后重试…</span>`
+            ? en
+              ? `<span class="ai-status">⏳ Free channel rate-limited (1 reply per IP per 45s) — waiting before retry…</span>`
+              : `<span class="ai-status">⏳ 免费通道限流中（每 IP 每 45 秒 1 次），正在等待后重试…</span>`
             : `<span class="ai-status">🛰 ${escapeHtml(name)} 信号不稳，第 ${n} 次重试…</span>`;
         }
       },
@@ -169,7 +202,9 @@ async function runQuiz() {
     if (res.source === "offline") {
       const note = document.createElement("p");
       note.className = "ai-note";
-      note.textContent = "在线 AI 通道暂时不可达，已自动切换到站内题库（题目同样基于本项目的真实天文数据）。";
+      note.textContent = en
+        ? "The online AI channel was unreachable, so the app fell back to its in-repo question bank (same real astronomy data as the app)."
+        : "在线 AI 通道暂时不可达，已自动切换到站内题库（题目同样基于本项目的真实天文数据）。";
       els.quiz.appendChild(note);
     }
   } catch (e) {

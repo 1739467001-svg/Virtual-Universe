@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>VR 太阳系漫游 · Solar System</title>
   <!-- 资源版本号：发布新版本时同步递增，避免浏览器/代理缓存旧代码（评委与评审看到的一定是最新版） -->
-  <link rel="stylesheet" href="src/style.css?v=20261128b" />
+  <link rel="stylesheet" href="src/style.css?v=20261128c" />
+  <!-- import map 必须早于任何 module script 加载，置于 head 内最稳妥 -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
 </head>
 <body>
   <!-- 加载提示 -->
@@ -93,6 +102,10 @@
           <option value="primary" selected>🎓 小学</option>
           <option value="teen">🔬 中学</option>
         </select>
+        <select id="ai-lang" title="讲解语言 / Language">
+          <option value="zh" selected>🇨🇳 中文</option>
+          <option value="en">🌍 English</option>
+        </select>
         <button id="ai-explain-btn" title="AI 生成适龄讲解">✨ 讲解</button>
         <button id="ai-quiz-btn" title="AI 出 3 道小测题">⭐ 小测</button>
         <button id="ai-report-btn" title="课堂学习报告（仅存本机）">📊 报告</button>
@@ -139,15 +152,7 @@
   </div>
 
   <!-- Three.js 已打包进 vendor/（离线可用，无需联网、无需构建步骤）-->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./vendor/three/three.module.js",
-      "three/addons/": "./vendor/three/addons/"
-    }
-  }
-  </script>
   <!-- 主模块：必须在 importmap 之后声明；带版本号以规避缓存 -->
-  <script type="module" src="src/main.js?v=20261128b"></script>
+  <script type="module" src="src/main.js?v=20261128c"></script>
 </body>
 </html>

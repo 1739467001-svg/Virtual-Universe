@@ -589,3 +589,7 @@ body.projection #ai-report { padding: 20px; }
 body.projection .report-grid b { font-size: 34px; }
 body.projection .report-grid span { font-size: 18px; }
 body.projection #info-close { font-size: 34px; width: 52px; height: 52px; }
+
+/* 语言切换（中文课堂 / 国际评审） */
+#ai-lang { font-size: 12px; padding: 4px 6px; }
+body.projection #ai-lang { font-size: 20px; padding: 10px 12px; }
