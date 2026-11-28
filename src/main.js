@@ -6,15 +6,15 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { SUN, PLANETS, DWARFS } from "./data.js?v=20261128c";
+import { SUN, PLANETS, DWARFS } from "./data.js?v=20261128e";
 import {
   planetTexture, cloudTexture, ringTexture, sunTexture,
   earthNightTexture, earthNormalTexture, earthSpecularTexture, moonTexture,
   gasAtmosphereTexture, redSpotTexture,
-} from "./textures.js?v=20261128c";
-import { helioLongitude, earthDistanceAU, sunDistanceAU } from "./ephemeris.js?v=20261128c";
-import { createAmbientMusic } from "./music.js?v=20261128c";
-import "./ai-ui.js?v=20261128c"; // AI 讲解员 & 星际小测（监听 body-selected / info-closed 事件）
+} from "./textures.js?v=20261128e";
+import { helioLongitude, earthDistanceAU, sunDistanceAU } from "./ephemeris.js?v=20261128e";
+import { createAmbientMusic } from "./music.js?v=20261128e";
+import "./ai-ui.js?v=20261128e"; // AI 讲解员 & 星际小测（监听 body-selected / info-closed 事件）
 
 // ---------- 基础场景 ----------
 const scene = new THREE.Scene();
@@ -924,6 +924,56 @@ function updateTour(dt) {
   tour.dwell += dt;
   if (tour.dwell > target) tourNext();
 }
+
+// ---------- 首屏引导（首次访问）----------
+// 目的：降低第一次打开的使用成本——告诉用户"从哪开始"。刻意做成右下角轻量卡片，
+// 不遮挡任何控件（避免影响自动化测试与正常操作），选过行星后自动消失。
+const ONBOARDING_KEY = "solarTales.onboarded";
+const onboarding = document.getElementById("onboarding");
+
+function onboarded() {
+  try {
+    return localStorage.getItem(ONBOARDING_KEY) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function markOnboarded() {
+  try {
+    localStorage.setItem(ONBOARDING_KEY, "1");
+  } catch (e) {
+    /* 存储不可用时忽略 */
+  }
+}
+
+function hideOnboarding() {
+  if (onboarding) onboarding.classList.add("hidden");
+  // 引导卡与右下角雷达位置相邻，弱化雷达避免互相遮挡
+  const hud = document.getElementById("flight-hud");
+  if (hud) hud.classList.remove("dim");
+}
+
+if (onboarding) {
+  if (!onboarded()) {
+    // 场景构建完成后再出现，避免和加载遮罩打架
+    setTimeout(() => {
+      if (!onboarded()) {
+        onboarding.classList.remove("hidden");
+        const hud = document.getElementById("flight-hud");
+        if (hud) hud.classList.add("dim");
+      }
+    }, 2600);
+  }
+  const closeBtn = document.getElementById("onboarding-close");
+  if (closeBtn) closeBtn.addEventListener("click", hideOnboarding);
+}
+
+// 首次点击任意行星即视为已开始使用，引导卡片自动让位
+document.addEventListener("body-selected", () => {
+  markOnboarded();
+  hideOnboarding();
+});
 
 // ---------- 信息卡片 ----------
 const infoCard = document.getElementById("info-card");

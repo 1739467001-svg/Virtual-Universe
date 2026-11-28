@@ -18,6 +18,11 @@ const K = {
       { q: "太阳表面温度大约是多少？", options: ["约 5500 ℃", "约 550 ℃", "约 55000 ℃"], answer: 0, explain: "约 5500 ℃，足够把地球表面烤得很热，但太阳核心温度还要高得多。" },
       { q: "太阳属于哪一类恒星？", options: ["G 型主序星", "红巨星", "白矮星"], answer: 0, explain: "G 型主序星——就像太阳这样，正在主序阶段稳定发光，靠氢聚变供能。" },
     ],
+    quizEn: [
+      { q: "About how much of the solar system's total mass is in the Sun?", options: ["50%", "99.86%", "10%"], answer: 1, explain: "The Sun's gravity holds nearly everything else in the solar system — 99.86% of the total mass." },
+      { q: "About how hot is the Sun's surface?", options: ["about 5500 °C", "about 550 °C", "about 55000 °C"], answer: 0, explain: "Roughly 5500 °C — hot enough to bake the Earth's surface, though its core is far hotter still." },
+      { q: "What kind of star is the Sun?", options: ["a G-type main-sequence star", "a red giant", "a white dwarf"], answer: 0, explain: "A G-type main-sequence star: stable, powered by fusing hydrogen in its core." }
+    ],
     en: {
       kid: "The Sun is a giant star — so big that about 1.3 million Earths could fit inside it. It glows and gives us light and warmth every single day.",
       primary: "The Sun holds 99.86% of all the mass in the solar system. It is a G-type main-sequence star about 1.39 million km across — roughly 109 Earths side by side — with a surface near 5500 °C. Every second it fuses about 600 million tonnes of hydrogen into helium.",
@@ -34,6 +39,11 @@ const K = {
       { q: "水星离太阳的距离大约是多少？", options: ["0.39 AU", "1.52 AU", "5.2 AU"], answer: 0, explain: "0.39 AU——它是最靠近太阳的行星。" },
       { q: "水星绕太阳公转一周需要多久？", options: ["88 天", "687 天", "365 天"], answer: 0, explain: "只要 88 天，是八颗行星中最快的。" },
       { q: "水星昼夜温差极大的主要原因是？", options: ["表面是红色的", "几乎没有大气保温", "卫星特别多"], answer: 1, explain: "没有大气白天散热慢、夜间散热极快，温差才能拉到 600 K 以上。" },
+    ],
+    quizEn: [
+      { q: "How far is Mercury from the Sun?", options: ["0.39 AU", "1.52 AU", "5.2 AU"], answer: 0, explain: "0.39 AU — it is the closest planet to the Sun." },
+      { q: "How long does Mercury take to orbit the Sun?", options: ["88 days", "687 days", "365 days"], answer: 0, explain: "Just 88 days — the fastest of the eight planets." },
+      { q: "Why does Mercury have such an extreme temperature swing?", options: ["its surface is red", "it has almost no atmosphere", "it has many moons"], answer: 1, explain: "Without an atmosphere, it bakes in the day and freezes at night — a swing of over 600 °C." }
     ],
     en: {
       kid: "Mercury is the smallest planet and the closest one to the Sun. It is like a little hot rock with no blanket around it — scorching in the day, freezing at night.",
@@ -52,6 +62,11 @@ const K = {
       { q: "金星表面温度大约是多少？", options: ["165 ℃", "465 ℃", "46 ℃"], answer: 1, explain: "约 465 ℃，足以熔化铅。" },
       { q: "金星比水星还热，主要因为什么？", options: ["它离太阳最近", "厚重大气造成温室效应", "它有巨大的火山"], answer: 1, explain: "厚二氧化碳大气让热量进得来出不去，这就是失控温室效应。" },
     ],
+    quizEn: [
+      { q: "Which planet is the hottest on the surface?", options: ["Mercury", "Venus", "Mars"], answer: 1, explain: "Venus, at about 465 °C — hotter than Mercury, because its own atmosphere traps the heat." },
+      { q: "About how hot is the surface of Venus?", options: ["165 °C", "465 °C", "46 °C"], answer: 1, explain: "About 465 °C — hot enough to melt lead." },
+      { q: "What makes Venus so much hotter than Mercury?", options: ["it is closest to the Sun", "a thick atmosphere causes a greenhouse effect", "it has giant volcanoes"], answer: 1, explain: "Its dense carbon-dioxide atmosphere lets heat in and traps it — a runaway greenhouse effect." }
+    ],
     en: {
       kid: "Venus is Earth's twin in size, but it is far hotter — about 465 °C. Its air is so thick that heat can never escape, like a blanket that keeps getting warmer.",
       primary: "Venus is the hottest planet in the solar system at about 465 °C — hotter than Mercury, which is actually closer to the Sun. The cause is its thick carbon-dioxide atmosphere, which traps heat in a runaway greenhouse effect. It also spins backwards, almost upside down.",
@@ -68,6 +83,11 @@ const K = {
       { q: "地球表面大约多少比例被液态水覆盖？", options: ["51%", "71%", "91%"], answer: 1, explain: "约 71%，这也是行星名称「地球」在英语里与「水」同源的由来。" },
       { q: "地球的自转轴倾角大约是多少？", options: ["0°", "23.4°", "97.8°"], answer: 1, explain: "约 23.4°，正是这个倾角带来四季更替。" },
       { q: "地球有几颗天然卫星？", options: ["0 颗", "1 颗（月球）", "2 颗"], answer: 1, explain: "1 颗——月球。" },
+    ],
+    quizEn: [
+      { q: "Roughly how much of Earth's surface is covered by liquid water?", options: ["51%", "71%", "91%"], answer: 1, explain: "About 71% — which is why our planet looks blue from space." },
+      { q: "What is Earth's axial tilt?", options: ["about 0°", "about 23.4°", "about 97.8°"], answer: 1, explain: "About 23.4° — and that tilt is exactly what gives us the seasons." },
+      { q: "How many natural moons does Earth have?", options: ["none", "one (the Moon)", "two"], answer: 1, explain: "One — the Moon." }
     ],
     en: {
       kid: "Earth is our home! About 71% of it is covered in water, so it looks blue from space. Its air and magnetic field protect us from the Sun's bad weather.",
@@ -86,6 +106,11 @@ const K = {
       { q: "太阳系最高的火山位于哪颗行星？", options: ["地球", "火星", "水星"], answer: 1, explain: "火星的奥林帕斯山，高约 22 km，是太阳系已知最高的火山。" },
       { q: "火星绕太阳公转一周大约需要多少天？", options: ["687 天", "88 天", "225 天"], answer: 0, explain: "687 天——大约是地球一年半。" },
     ],
+    quizEn: [
+      { q: "Why is Mars called the Red Planet?", options: ["its surface is covered in iron oxide", "red flowers grow there", "it is very close to the Sun"], answer: 0, explain: "Iron oxide — basically rust — stains its surface red-brown." },
+      { q: "Where is the tallest volcano in the solar system?", options: ["Earth", "Mars", "Mercury"], answer: 1, explain: "Olympus Mons on Mars, about 22 km high." },
+      { q: "About how many days does Mars take to orbit the Sun?", options: ["687 days", "88 days", "225 days"], answer: 0, explain: "687 days — roughly a year and a half for us." }
+    ],
     en: {
       kid: "Mars is a red planet, because it has rusty stuff all over it. It also has the tallest volcano in the whole solar system — Olympus Mons — and two tiny moons.",
       primary: "Mars looks red because its surface is covered in iron oxide, like rust. It is 1.52 AU from the Sun and takes 687 days to orbit, and its axis tilts 25.2°. It has two small moons and the tallest volcano in the solar system, Olympus Mons.",
@@ -102,6 +127,11 @@ const K = {
       { q: "太阳系体积最大的行星是？", options: ["地球", "木星", "土星"], answer: 1, explain: "木星，一颗气态巨行星。" },
       { q: "木星著名的大红斑是什么？", options: ["一座活火山", "持续数百年的巨型风暴", "一个撞击坑"], answer: 1, explain: "它是一个刮了至少 350 年的反气旋风暴。" },
       { q: "木星距太阳大约多少？", options: ["5.2 AU", "1.52 AU", "9.58 AU"], answer: 0, explain: "5.2 AU，在小行星带外面。" },
+    ],
+    quizEn: [
+      { q: "Which is the largest planet in the solar system?", options: ["Earth", "Jupiter", "Saturn"], answer: 1, explain: "Jupiter, a gas giant." },
+      { q: "What is Jupiter's famous Great Red Spot?", options: ["an active volcano", "a gigantic storm hundreds of years old", "an impact crater"], answer: 1, explain: "A storm that has been swirling for at least 350 years." },
+      { q: "About how far is Jupiter from the Sun?", options: ["5.2 AU", "1.52 AU", "9.58 AU"], answer: 0, explain: "5.2 AU — out beyond the asteroid belt." }
     ],
     en: {
       kid: "Jupiter is the biggest planet — more than 1,300 Earths could fit inside it! It has a huge red spot that is a storm bigger than our whole planet.",
@@ -120,6 +150,11 @@ const K = {
       { q: "为什么说土星「理论上能浮在水面上」？", options: ["它的平均密度比水小", "它表面全是水", "它的体积特别小"], answer: 0, explain: "0.687 g/cm³，比水还轻。" },
       { q: "土星距太阳大约多少？", options: ["5.2 AU", "9.58 AU", "19.2 AU"], answer: 1, explain: "9.58 AU，公转一圈要 29.5 年。" },
     ],
+    quizEn: [
+      { q: "What are Saturn's rings mostly made of?", options: ["billions of ice particles and rocky chunks", "burning flames", "metal sheets"], answer: 0, explain: "Countless ice and rock fragments, like a ring of frozen crumbs." },
+      { q: "Why is Saturn said to be able to float on water?", options: ["its average density is lower than water", "it is covered in water", "it is very small"], answer: 0, explain: "Its mean density is about 0.687 g/cm³ — lighter than water." },
+      { q: "About how far is Saturn from the Sun?", options: ["5.2 AU", "9.58 AU", "19.2 AU"], answer: 1, explain: "9.58 AU — one orbit takes 29.5 years." }
+    ],
     en: {
       kid: "Saturn wears a beautiful ring! The rings are made of billions of pieces of ice and rock — like a giant ring of frozen crumbs going around the planet.",
       primary: "Saturn is famous for its spectacular rings, made of countless ice particles and rocky chunks stretching tens of thousands of km. It is 9.58 AU from the Sun and takes 29.5 years to orbit. Its density is so low that, in theory, it would float on water.",
@@ -136,6 +171,11 @@ const K = {
       { q: "天王星的自转轴倾角大约是多少？", options: ["3.1°", "97.8°", "177°"], answer: 1, explain: "约 97.8°，几乎横躺，所以被叫作「躺着转的行星」。" },
       { q: "天王星看起来是什么颜色？", options: ["青蓝色", "深红色", "金黄色"], answer: 0, explain: "大气甲烷吸收红光，留下青蓝色。" },
       { q: "天王星公转一周大约多少年？", options: ["11.9 年", "84 年", "164.8 年"], answer: 1, explain: "84 年，在外太阳系待一辈子。" },
+    ],
+    quizEn: [
+      { q: "What is Uranus's axial tilt?", options: ["about 3.1°", "about 97.8°", "about 177°"], answer: 1, explain: "About 97.8° — so far over that it rolls around the Sun on its side." },
+      { q: "What colour does Uranus look?", options: ["blue-green", "deep red", "golden yellow"], answer: 0, explain: "Methane in its atmosphere absorbs red light, leaving a cyan colour." },
+      { q: "How long does Uranus take to orbit the Sun?", options: ["11.9 years", "84 years", "164.8 years"], answer: 1, explain: "84 years — a full trip in the outer solar system." }
     ],
     en: {
       kid: "Uranus lies down and rolls! Its axis is tipped so far over that it spins almost on its side, like a rolling ball. It glows a soft blue-green.",
@@ -154,6 +194,11 @@ const K = {
       { q: "海王星上的风速可达到多少？", options: ["约 200 km/h", "超过 2000 km/h", "约 20 km/h"], answer: 1, explain: "超过 2000 km/h，是太阳系之最。" },
       { q: "海王星公转一周大约需要多少年？", options: ["84 年", "164.8 年", "248 年"], answer: 1, explain: "164.8 年，从发现至今还没转完一圈。" },
     ],
+    quizEn: [
+      { q: "Which is the most distant planet from the Sun?", options: ["Saturn", "Neptune", "Uranus"], answer: 1, explain: "Neptune, about 30.1 AU away." },
+      { q: "How fast do the winds on Neptune blow?", options: ["about 200 km/h", "over 2000 km/h", "about 20 km/h"], answer: 1, explain: "Over 2000 km/h — the fastest winds anywhere in the solar system." },
+      { q: "How long does Neptune take to orbit the Sun?", options: ["84 years", "164.8 years", "248 years"], answer: 1, explain: "164.8 years — it has not finished a single lap since its discovery in 1846." }
+    ],
     en: {
       kid: "Neptune is the farthest planet, and it is deep blue. Its winds are the strongest in the solar system — over 2000 km/h, ten times fiercer than a hurricane on Earth!",
       primary: "Neptune is the most distant planet, 30.1 AU away, and takes 164.8 years to orbit — it has not finished a single lap since it was discovered in 1846. It is a deep-blue ice giant with the strongest winds in the solar system, reaching over 2000 km/h.",
@@ -171,6 +216,11 @@ const K = {
       { q: "谷神星的直径大约是多少？", options: ["约 940 km", "约 94 km", "约 9400 km"], answer: 0, explain: "约 940 km，是主带最大的天体。" },
       { q: "「黎明号」（Dawn）探测器近距离造访过哪个天体？", options: ["谷神星", "海王星", "水星"], answer: 0, explain: "2015 年飞抵谷神星，也是唯一造访过矮行星的探测器。" },
     ],
+    quizEn: [
+      { q: "Where is Ceres located?", options: ["in the asteroid belt", "inside Earth's orbit", "beyond Neptune's orbit"], answer: 0, explain: "In the asteroid belt, between Mars and Jupiter." },
+      { q: "About how big is Ceres across?", options: ["about 940 km", "about 94 km", "about 9400 km"], answer: 0, explain: "About 940 km — the largest object in the main belt." },
+      { q: "Which spacecraft visited Ceres up close?", options: ["Dawn", "Voyager 2", "New Horizons"], answer: 0, explain: "Dawn flew past Ceres in 2015 — the only spacecraft to visit a dwarf planet." }
+    ],
     en: {
       kid: "Ceres is the biggest rock in the asteroid belt and the only dwarf planet closer to the Sun than Jupiter. There is ice inside it — a big clue about water in space.",
       primary: "Ceres is the largest object in the asteroid belt and the only dwarf planet in the inner solar system, 2.77 AU from the Sun and about 940 km across. Water ice sits on its surface, and the Dawn spacecraft visited it up close in 2015.",
@@ -187,6 +237,11 @@ const K = {
       { q: "冥王星被重新归类为矮行星是在哪一年？", options: ["1999 年", "2006 年", "2015 年"], answer: 1, explain: "2006 年国际天文联合会重新划分了行星与矮行星的界线。" },
       { q: "冥王星公转一周大约需要多少年？", options: ["248 年", "164.8 年", "84 年"], answer: 0, explain: "248 年——从 1930 年被发现到现在还没转完一半。" },
       { q: "冥王星上心形的冰原叫什么？", options: ["汤博区", "大红斑", "卡西尼缝"], answer: 0, explain: "汤博区（Tombaugh Regio），以发现冥王星的汤博命名。" },
+    ],
+    quizEn: [
+      { q: "In which year was Pluto reclassified as a dwarf planet?", options: ["1999", "2006", "2015"], answer: 1, explain: "2006, when the IAU drew a new line between planets and dwarf planets." },
+      { q: "How long does Pluto take to orbit the Sun?", options: ["248 years", "164.8 years", "84 years"], answer: 0, explain: "248 years — since its discovery in 1930 it has not completed half a lap." },
+      { q: "What is the name of Pluto's heart-shaped icy region?", options: ["Tombaugh Regio", "the Great Red Spot", "the Cassini Division"], answer: 0, explain: "The Tombaugh Regio, named after the astronomer who discovered Pluto." }
     ],
     en: {
       kid: "Pluto used to be called the ninth planet, but now it is a dwarf planet. It has a bright, heart-shaped ice area called the Tombaugh Regio, and New Horizons saw it first.",

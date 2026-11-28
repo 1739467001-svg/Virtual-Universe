@@ -1,0 +1,42 @@
+{
+  "name": "SolarTales · VR 太阳系漫游 × AI 星际课堂",
+  "short_name": "SolarTales",
+  "description": "给 7-13 岁孩子的 3D 太阳系漫游：AI 按年龄讲解每颗行星、当场出题判分，并生成课堂学习报告。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0c18",
+  "theme_color": "#0a0c18",
+  "categories": ["education", "kids", "astronomy", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "今日真实星历",
+      "short_name": "真实星历",
+      "description": "把八大行星对齐到今天的真实位置",
+      "url": "./"
+    }
+  ]
+}

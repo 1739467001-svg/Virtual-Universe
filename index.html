@@ -4,8 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>VR 太阳系漫游 · Solar System</title>
+  <meta name="description" content="SolarTales — 给 7-13 岁孩子的 3D 太阳系漫游：AI 按年龄讲解每颗行星、当场出题判分，并生成课堂学习报告。" />
+  <meta name="theme-color" content="#0a0c18" />
+  <!-- 可安装到平板/手机桌面（课堂设备离线使用） -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SolarTales" />
   <!-- 资源版本号：发布新版本时同步递增，避免浏览器/代理缓存旧代码（评委与评审看到的一定是最新版） -->
-  <link rel="stylesheet" href="src/style.css?v=20261128c" />
+  <link rel="stylesheet" href="src/style.css?v=20261128e" />
   <!-- import map 必须早于任何 module script 加载，置于 head 内最稳妥 -->
   <script type="importmap">
   {
@@ -86,6 +95,18 @@
     <div class="row" id="planet-jump"></div>
   </div>
 
+  <!-- 首屏引导（首次访问才出现，不遮挡任何控件）-->
+  <div id="onboarding" class="hidden" aria-hidden="true">
+    <button id="onboarding-close" title="关闭提示">×</button>
+    <h3>👋 三步开始</h3>
+    <ol>
+      <li>点左下角任意<b>行星名</b> → 飞过去，看它的<b>真实星历</b></li>
+      <li>在右侧卡片选年龄档位 → 点 <b>✨ 讲解</b>，AI 讲给你听</li>
+      <li>点 <b>⭐ 小测</b> 检验一下 → 再点 <b>📊 报告</b> 看学习记录</li>
+    </ol>
+    <p class="onboarding-tip">老师投影用：点 <b>📽 投屏</b> 放大成大卡片 · 切换 <b>🌍 English</b> 可全程英文</p>
+  </div>
+
   <!-- 信息卡片 -->
   <div id="info-card" class="hidden">
     <button id="info-close">×</button>
@@ -153,6 +174,6 @@
 
   <!-- Three.js 已打包进 vendor/（离线可用，无需联网、无需构建步骤）-->
   <!-- 主模块：必须在 importmap 之后声明；带版本号以规避缓存 -->
-  <script type="module" src="src/main.js?v=20261128c"></script>
+  <script type="module" src="src/main.js?v=20261128e"></script>
 </body>
 </html>
