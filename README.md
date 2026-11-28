@@ -7,7 +7,11 @@
 [![Repo](https://img.shields.io/badge/Repo-GitHub-181717?style=flat-square)](https://github.com/1739467001-svg/Virtual-Universe)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![CI](https://img.shields.io/badge/CI-Playwright%20E2E-success-21a366?style=flat-square)](https://github.com/1739467001-svg/Virtual-Universe/actions)
+[![Devpost](https://img.shields.io/badge/Devpost-Submission-003695?style=flat-square)](https://devpost.com/software/solartales-vr-solar-system-x-ai-space-classroom)
+[![Demo video](https://img.shields.io/badge/Demo%20Video-2%3A05-FF0000?style=flat-square)](https://www.youtube.com/watch?v=wepX1Q30xes)
 
+> **Devpost submission:** https://devpost.com/software/solartales-vr-solar-system-x-ai-space-classroom
+> **Demo video (2:05):** https://www.youtube.com/watch?v=wepX1Q30xes
 > **Live app:** https://1739467001-svg.github.io/Virtual-Universe/ (also on Vercel: https://virtual-universe-eight.vercel.app)
 > **Project page (submission landing):** https://1739467001-svg.github.io/Virtual-Universe/landing/
 > **No install, no build step, no sign-up, no API key.** Open the link and fly.
