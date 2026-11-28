@@ -13,6 +13,15 @@
 
 ![SolarTales AI explainer](screenshots/01-ai-explainer.png)
 
+### 🎬 30-second product tour (real build, recorded from the live app)
+
+<p>
+  <img src="assets/demo/solar-tales-demo.gif" alt="SolarTales demo: pick a planet, get an AI explanation, take an AI quiz, get a classroom report" width="760">
+</p>
+
+<sub>Real recording of the deployed app — click a planet → AI explainer → AI quiz → instant grading → classroom report.
+Prefer a video file? <a href="assets/demo/solar-tales-demo.mp4">solar-tales-demo.mp4</a> (321 KB).</sub>
+
 ---
 
 ## 🎯 What is it?
