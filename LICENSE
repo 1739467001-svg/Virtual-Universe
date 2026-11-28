@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-数据与图片说明：
-- 行星/恒星/矮行星的天文参数（距离 AU、公转周期、自转轴倾角、卫星数等）取自 NASA 公开天文数据与 JPL 近似开普勒根数。
-- 贴图（行星表面、银河天空盒）随仓库打包，用于教育用途。
-- 站内知识库文案（src/knowledge.js）由 AI 辅助起草后经人工逐条核对。

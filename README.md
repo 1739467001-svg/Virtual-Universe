@@ -267,6 +267,8 @@ Details: **[docs/PRIVACY.md](docs/PRIVACY.md)**
 | NASA / JPL public ephemeris | Real orbital positions | Public domain data |
 | Planet textures | Bundled in `assets/textures/` | Educational use |
 
+**Data & asset provenance:** the astronomical parameters of every body (distance in AU, orbital period, axial tilt, moon counts, …) come from NASA's public astronomical data and JPL's approximate Keplerian elements; they are hard-coded in `src/data.js` and used for both the ephemeris and the AI grounding. The offline knowledge-base copy in `src/knowledge.js` was drafted with AI assistance and then **checked line by line against those in-app figures** (see `docs/AI-QUALITY-REPORT.md`).
+
 No other network calls are made. The app works offline apart from the AI features.
 
 ---
