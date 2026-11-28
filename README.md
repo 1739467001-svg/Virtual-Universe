@@ -22,7 +22,7 @@
 |---|---|
 | **47 / 47** | every numeric claim the AI produced is traceable to the app's own astronomy data — verified by a reproducible script *and* hand review. **Zero hallucinations** ([report](docs/AI-QUALITY-REPORT.md)) |
 | **Never blank** | 3-level channel chain + an in-repo knowledge base: if the model is unreachable the explainer and the quiz still deliver — **and say so honestly** |
-| **16 test cases** | each with expected / actual / evidence, including two deliberate failure paths ([report](docs/EVALUATION.md)) |
+| **19 test cases** | each with expected / actual / evidence, including two deliberate failure paths ([report](docs/EVALUATION.md)) |
 | **5 real bugs fixed** | found by me during the hackathon — including one that silently stopped the whole app from running, now blocked in CI |
 
 **Where to look:** [Live app](https://1739467001-svg.github.io/Virtual-Universe/) · [Evaluation](docs/EVALUATION.md) · [AI disclosure](docs/AI-DISCLOSURE.md) · [Classroom use](docs/CLASSROOM-NOTES.md)
@@ -189,12 +189,13 @@ Full report with per-case expected/actual/evidence: **[docs/EVALUATION.md](docs/
 | R2-14 | English mode: live explainer + English fallback | i18n | ✅ |
 | R2-15 | Module export mismatch breaking the whole app | release | ✅ caught & fixed |
 
-**Four real defects were found and fixed during the hackathon**, each with before/after evidence in the evaluation report:
+**Five real defects were found and fixed during the hackathon**, each with before/after evidence in the evaluation report:
 
 1. unescaped AI output written into `innerHTML`;
 2. the radar HUD overlapping and hiding the AI explanation text;
 3. the source label being wiped out when the quiz fell back;
-4. **a module export-name mismatch that silently prevented the entire app from running** (ES module linking fails before any code executes) — now permanently guarded by `tools/check-module-exports.mjs` in CI.
+4. **a module export-name mismatch that silently prevented the entire app from running** (ES module linking fails before any code executes) — now permanently guarded by `tools/check-module-exports.mjs` in CI;
+5. **stale static assets served to reviewers** (the browser kept the old module set, so a published fix could appear not to work) — every asset now carries a version query, guarded by `tools/check-version-bump.mjs` in CI.
 
 **Quantified AI output quality** ([docs/AI-QUALITY-REPORT.md](docs/AI-QUALITY-REPORT.md)): a reproducible script generates an explanation for all 11 bodies with the exact production prompt, extracts every numeric claim, and compares it against the app's own data — **44/47 match directly (93.6%), and the remaining 3 are verified by hand to be correct arithmetic derivations of in-app facts → 47/47 traceable, zero hallucinations.**
 
@@ -280,7 +281,7 @@ No other network calls are made. The app works offline apart from the AI feature
 |---|---|
 | **Problem Value & Practicality** | A real classroom tool for 7–13 year-olds, used in an actual after-school AI/science class; age-matched explanation is the core gap it fills; the learning report closes the loop for teachers |
 | **AI Integration & Development** | AI does two genuine jobs (explanation + quiz), with model-selection rationale, prompt-level grounding against hallucination, multi-provider failover, quality assessment and human verification — see [docs/AI-DISCLOSURE.md](docs/AI-DISCLOSURE.md) |
-| **Functionality & Reliability** | 10-case evaluation report with expected/actual/evidence, automated 3-device CI, and an honest failure path that degrades instead of breaking |
+| **Functionality & Reliability** | 19-case evaluation report with expected/actual/evidence, automated 3-device CI, and an honest failure path that degrades instead of breaking |
 | **Design & UX** | One card holds see → listen → test; emoji level buttons a preschooler can tap; instant color feedback; content-first layering fixes; responsive down to phones |
 
 ---
@@ -295,6 +296,7 @@ No other network calls are made. The app works offline apart from the AI feature
 | [docs/PRIVACY.md](docs/PRIVACY.md) | Data handling, no-tracking statement, child-safety notes |
 | [docs/CLASSROOM-NOTES.md](docs/CLASSROOM-NOTES.md) | **Real classroom use** — the mixed-age class, the projector, the flaky Wi-Fi, and the three design decisions each one forced |
 | [docs/开发历程.md](docs/开发历程.md) | Development timeline (Chinese) |
+| [docs/ci-multi-device-testing.md](docs/ci-multi-device-testing.md) | How the 3-device Playwright regression is wired into CI |
 
 ---
 
