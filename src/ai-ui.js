@@ -1,8 +1,11 @@
 // ---------- AI 讲解员 & 星际小测 · UI 接线 ----------
-// 监听 main.js 派发的 "body-selected" 事件；讲解/小测调用 src/ai.js 的模型通道。
-// 失败路径（R5 证据）：超时/503 自动重试后仍失败 → 显示降级文案 + 重试按钮，主功能（漫游/信息卡）不受影响。
+// 监听 main.js 派发的 "body-selected" 事件；讲解/小测调用 src/ai.js 的多通道模型层。
+// 来源诚实标注：在线通道输出标注模型名；离线兜底输出明确标注「站内知识库」，不伪装成 AI 生成。
+// 失败路径（R5 证据）：所有在线通道超时/503 → 自动退避重试 → 切换下一通道 →
+//          仍失败则降级到站内知识库并给出明确提示；主功能（漫游/信息卡）完全不受影响。
 
-import { aiExplain, aiQuiz, AI_LEVELS } from "./ai.js";
+import { aiExplain, aiQuiz, AI_LEVELS, getOpenRouterConfig, saveOpenRouterConfig } from "./ai.js";
+import { markExplained, recordAnswer, getReport, reportText, clearReport } from "./report.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -10,7 +13,14 @@ const els = {
   quiz: $("ai-quiz"),
   explainBtn: $("ai-explain-btn"),
   quizBtn: $("ai-quiz-btn"),
+  reportBtn: $("ai-report-btn"),
+  report: $("ai-report"),
   level: $("ai-level"),
+  channel: $("ai-channel"),
+  orKey: $("or-key"),
+  orModel: $("or-model"),
+  orSave: $("or-save"),
+  orStatus: $("or-status"),
 };
 
 let currentBody = null;
@@ -36,6 +46,14 @@ function setBusy(busy) {
   els.quizBtn.disabled = busy;
 }
 
+// 来源标签：在线 = 模型名；离线 = 站内知识库（诚实标注）
+function sourceTag(source) {
+  if (source === "offline") {
+    return `<div class="ai-tag ai-tag-offline">📚 站内知识库 · 离线兜底</div>`;
+  }
+  return `<div class="ai-tag ai-tag-ai">🤖 ${escapeHtml(source)} 生成</div>`;
+}
+
 // ---- 讲解 ----
 async function runExplain() {
   if (!currentBody) return;
@@ -49,19 +67,28 @@ async function runExplain() {
   els.output.innerHTML = `<span class="ai-status">🛰 正在连接 AI 讲解员（${lv.label} 模式）…</span>`;
   setBusy(true);
   try {
-    const text = await aiExplain(currentBody, levelKey, {
-      onRetry: (n) => {
-        if (seq === explainSeq) els.output.innerHTML = `<span class="ai-status">🛰 信号不稳，第 ${n} 次重试…</span>`;
+    const res = await aiExplain(currentBody, levelKey, {
+      onChannel: (name) => {
+        if (seq === explainSeq) els.output.innerHTML = `<span class="ai-status">🛰 正在通过 ${escapeHtml(name)} 生成讲解…</span>`;
+      },
+      onRetry: (name, n) => {
+        if (seq === explainSeq) els.output.innerHTML = `<span class="ai-status">🛰 ${escapeHtml(name)} 信号不稳，第 ${n} 次重试…</span>`;
       },
     });
     if (seq !== explainSeq) return; // 已切到其他天体，丢弃过期响应
-    els.output.innerHTML = `<div class="ai-tag">${lv.label} 讲解</div><p>${escapeHtml(text)}</p>`;
+    const note =
+      res.source === "offline"
+        ? `<p class="ai-note">在线 AI 通道暂时不可达，已自动切换到站内知识库（内容同样来自本项目的真实天文数据）。</p>`
+        : "";
+    els.output.innerHTML = `${sourceTag(res.source)}<p>${escapeHtml(res.text)}</p>${note}`;
+    markExplained(currentBody);
+    renderReport();
   } catch (e) {
     if (seq !== explainSeq) return;
     els.output.classList.add("ai-error");
     els.output.innerHTML =
       `<div class="ai-tag">🛰 AI 信号暂不可达</div>` +
-      `<p>${e.name === "AbortError" ? "响应超时" : "连接 AI 服务失败"}：已自动重试仍失败。漫游与信息卡功能不受影响，可稍后重试。</p>` +
+      `<p>${e.name === "AbortError" ? "响应超时" : "连接 AI 服务失败"}：已自动重试并切换通道仍失败。漫游与信息卡功能不受影响，可稍后重试。</p>` +
       `<button id="ai-retry">🔁 重试</button>`;
     $("ai-retry").addEventListener("click", runExplain);
   } finally {
@@ -90,6 +117,10 @@ function renderQuiz(items) {
         exp.className = "quiz-explain";
         exp.textContent = (correct ? "✅ 答对了！" : "❌ 正确答案是 " + String.fromCharCode(65 + t.answer) + "。") + " " + t.explain;
         box.appendChild(exp);
+        if (currentBody) {
+          recordAnswer(currentBody, correct);
+          renderReport();
+        }
       });
       box.appendChild(b);
     });
@@ -106,17 +137,31 @@ async function runQuiz() {
   els.quiz.innerHTML = `<span class="ai-status">⭐ AI 正在出题…</span>`;
   setBusy(true);
   try {
-    const items = await aiQuiz(currentBody, {
-      onRetry: (n) => {
-        if (seq === quizSeq) els.quiz.innerHTML = `<span class="ai-status">🛰 信号不稳，第 ${n} 次重试…</span>`;
+    const res = await aiQuiz(currentBody, {
+      onChannel: (name) => {
+        if (seq === quizSeq) els.quiz.innerHTML = `<span class="ai-status">⭐ 正在通过 ${escapeHtml(name)} 出题…</span>`;
+      },
+      onRetry: (name, n) => {
+        if (seq === quizSeq) els.quiz.innerHTML = `<span class="ai-status">🛰 ${escapeHtml(name)} 信号不稳，第 ${n} 次重试…</span>`;
       },
     });
     if (seq !== quizSeq) return;
-    renderQuiz(items);
+    const tag =
+      res.source === "offline"
+        ? `<div class="ai-tag ai-tag-offline">📚 站内题库 · 离线兜底</div>`
+        : `<div class="ai-tag ai-tag-ai">🤖 ${escapeHtml(res.source)} 出题</div>`;
+    els.quiz.innerHTML = tag;
+    renderQuiz(res.items);
+    if (res.source === "offline") {
+      const note = document.createElement("p");
+      note.className = "ai-note";
+      note.textContent = "在线 AI 通道暂时不可达，已自动切换到站内题库（题目同样基于本项目的真实天文数据）。";
+      els.quiz.appendChild(note);
+    }
   } catch (e) {
     if (seq !== quizSeq) return;
     els.quiz.innerHTML =
-      `<p class="ai-status ai-error">⭐ AI 出题失败（${e.name === "AbortError" ? "响应超时" : "服务繁忙"}），已自动重试仍失败。</p>` +
+      `<p class="ai-status ai-error">⭐ AI 出题失败（${e.name === "AbortError" ? "响应超时" : "服务繁忙"}），已自动重试并切换通道仍失败。</p>` +
       `<button id="ai-retry-q">🔁 重试</button>`;
     $("ai-retry-q").addEventListener("click", runQuiz);
   } finally {
@@ -124,8 +169,82 @@ async function runQuiz() {
   }
 }
 
+// ---- 课堂学习报告 ----
+function renderReport() {
+  if (!els.report) return;
+  const r = getReport();
+  const pct = r.quizzes ? Math.round(r.accuracy * 100) + "%" : "—";
+  let html = `<div class="ai-tag">📊 本机学习报告</div>`;
+  html += `<div class="report-grid">
+    <div><b>${r.bodiesExplored}</b><span>已探索天体</span></div>
+    <div><b>${r.explained}</b><span>AI 讲解次数</span></div>
+    <div><b>${r.quizzes}</b><span>答题数</span></div>
+    <div><b>${pct}</b><span>正确率</span></div>
+  </div>`;
+  if (r.weak.length) {
+    html += `<p class="report-weak">需要再讲一遍：${r.weak.map((b) => escapeHtml(b.name)).join("、")}</p>`;
+  } else if (r.quizzes) {
+    html += `<p class="report-perfect">🌟 本次答题全部正确</p>`;
+  } else {
+    html += `<p class="ai-note">完成一次 AI 小测后，这里会生成可复制给老师的学习报告。</p>`;
+  }
+  html += `<div class="report-actions">
+    <button id="report-copy">📋 复制报告</button>
+    <button id="report-clear">🗑 清空记录</button>
+  </div>
+  <p class="ai-note">记录只保存在这台设备上，不上传、不联网。</p>`;
+  els.report.innerHTML = html;
+  els.report.classList.remove("hidden");
+  $("report-copy").addEventListener("click", async () => {
+    const btn = $("report-copy");
+    try {
+      await navigator.clipboard.writeText(reportText());
+      btn.textContent = "✅ 已复制";
+    } catch (e) {
+      btn.textContent = "复制失败，请手动选择";
+    }
+    setTimeout(() => (btn.textContent = "📋 复制报告"), 1800);
+  });
+  $("report-clear").addEventListener("click", () => {
+    clearReport();
+    renderReport();
+  });
+}
+
+// ---- 模型通道设置（可选）----
+function initChannelSettings() {
+  if (!els.channel) return;
+  const cfg = getOpenRouterConfig();
+  if (els.orKey) els.orKey.value = cfg.key;
+  if (els.orModel) els.orModel.value = cfg.model;
+  const status = () => {
+    const c = getOpenRouterConfig();
+    if (els.orStatus) {
+      els.orStatus.textContent = c.key
+        ? `已启用备用通道：OpenRouter（${c.model}）`
+        : "当前仅使用 Pollinations 免费通道；填入 OpenRouter key 可启用第二通道（key 只存本机）";
+    }
+  };
+  status();
+  if (els.orSave) {
+    els.orSave.addEventListener("click", () => {
+      saveOpenRouterConfig(els.orKey ? els.orKey.value : "", els.orModel ? els.orModel.value : "");
+      status();
+    });
+  }
+}
+
 els.explainBtn.addEventListener("click", runExplain);
 els.quizBtn.addEventListener("click", runQuiz);
+if (els.reportBtn) {
+  els.reportBtn.addEventListener("click", () => {
+    if (els.report.classList.contains("hidden")) {
+      renderReport();
+    } else {
+      els.report.classList.add("hidden");
+    }
+  });
+}
 document.addEventListener("body-selected", (e) => {
   currentBody = e.detail;
   resetAI();
@@ -134,3 +253,5 @@ document.addEventListener("info-closed", () => {
   currentBody = null;
   resetAI();
 });
+
+initChannelSettings();

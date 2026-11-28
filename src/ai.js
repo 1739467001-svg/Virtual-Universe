@@ -1,12 +1,23 @@
-// ---------- AI 星际讲解员 & 小测 ----------
-// 模型通道：Pollinations.ai 文本 API（OpenAI 兼容，免费匿名档，CORS 开放，无需 API key）。
-// 说明：浏览器直连，服务端不落任何用户数据；失败时UI提供重试与降级文案（见 R5 证据）。
+// ---------- AI 星际讲解员 & 小测（多通道 + 离线兜底）----------
+// 通道链（按顺序尝试，全部失败则降级到站内知识库）：
+//   ① Pollinations.ai  —— 默认通道，免费匿名档，浏览器直连、CORS 开放、无需 API key
+//   ② OpenRouter       —— 可选通道，用户自填 key 后启用（key 只存本机 localStorage，不入库）
+//   ③ 站内知识库        —— 永远可用的离线兜底（见 src/knowledge.js），保证讲解/小测永不空白
+// 失败处理：每通道 45 秒超时 + 503/429 指数退避重试 → 切换下一通道 → 全部失败时用离线兜底，
+//          并在 UI 上明确标注当前内容来源（不把兜底内容伪装成 AI 输出）。
+// 合规：仓库内不含任何 API key / 密码，浏览器直连模型服务，服务端不落用户数据。
 
-const AI_ENDPOINT = "https://text.pollinations.ai/";
+import { offlineExplain, offlineQuiz } from "./knowledge.js";
+
+const POLLINATIONS_ENDPOINT = "https://text.pollinations.ai/";
+const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 const AI_TIMEOUT_MS = 45000;
 const AI_RETRIES = 2; // 503 偶发，自动退避重试
+const KEY_STORE = "solarTales.openrouterKey";
+const MODEL_STORE = "solarTales.openrouterModel";
+const DEFAULT_OPENROUTER_MODEL = "gpt-4o-mini";
 
-const LEVELS = {
+export const LEVELS = {
   kid: { label: "🧒 幼儿", age: "5-6 岁", tone: "用最简单的词，多打比方，句子很短，可以有一点点拟人化，不超过 120 字" },
   primary: { label: "🎓 小学", age: "8-12 岁", tone: "准确又生动，可以包含 1-2 个惊人的数字对比，不超过 180 字" },
   teen: { label: "🔬 中学", age: "13-18 岁", tone: "可以引入物理与天文概念（如引力、轨道、大气成分），保持严谨，不超过 220 字" },
@@ -35,51 +46,144 @@ function quizPrompt(body) {
   ].join("\n");
 }
 
-// 底层请求：GET 文本，带超时 + 指数退避重试
-async function askAI(prompt, { onRetry } = {}) {
+// ---------- 用户可选的 OpenRouter 通道（key 仅存本机）----------
+export function getOpenRouterConfig() {
+  try {
+    const key = localStorage.getItem(KEY_STORE) || "";
+    const model = localStorage.getItem(MODEL_STORE) || DEFAULT_OPENROUTER_MODEL;
+    return { key: key.trim(), model };
+  } catch (e) {
+    return { key: "", model: DEFAULT_OPENROUTER_MODEL };
+  }
+}
+
+export function saveOpenRouterConfig(key, model) {
+  try {
+    if (key && key.trim()) {
+      localStorage.setItem(KEY_STORE, key.trim());
+      localStorage.setItem(MODEL_STORE, (model || DEFAULT_OPENROUTER_MODEL).trim());
+      return true;
+    }
+    localStorage.removeItem(KEY_STORE);
+    localStorage.removeItem(MODEL_STORE);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ---------- 底层请求 ----------
+function withTimeout(ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return { signal: ctrl.signal, done: () => clearTimeout(timer) };
+}
+
+// 单个通道的一次尝试（不含重试）
+async function callPollinations(prompt) {
+  const t = withTimeout(AI_TIMEOUT_MS);
+  try {
+    const res = await fetch(POLLINATIONS_ENDPOINT + encodeURIComponent(prompt), {
+      signal: t.signal,
+      headers: { Accept: "text/plain" },
+    });
+    if (res.status === 503 || res.status === 429) throw new Error(`服务繁忙（${res.status}）`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = (await res.text()).trim();
+    if (!text) throw new Error("空响应");
+    return text;
+  } finally {
+    t.done();
+  }
+}
+
+async function callOpenRouter(prompt, cfg) {
+  const t = withTimeout(AI_TIMEOUT_MS);
+  try {
+    const res = await fetch(OPENROUTER_ENDPOINT, {
+      method: "POST",
+      signal: t.signal,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cfg.key}`,
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.6,
+        max_tokens: 500,
+      }),
+    });
+    if (res.status === 503 || res.status === 429) throw new Error(`服务繁忙（${res.status}）`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const text = (data?.choices?.[0]?.message?.content || "").trim();
+    if (!text) throw new Error("空响应");
+    return text;
+  } finally {
+    t.done();
+  }
+}
+
+// 通道链：依次尝试，onRetry(通道名, 第几次) 用于 UI 提示
+async function runChain(prompt, { onRetry, onChannel } = {}) {
+  const cfg = getOpenRouterConfig();
+  const channels = [
+    { id: "pollinations", name: "Pollinations.ai", run: () => callPollinations(prompt) },
+  ];
+  if (cfg.key) {
+    channels.push({ id: "openrouter", name: "OpenRouter", run: () => callOpenRouter(prompt, cfg) });
+  }
+
   let lastErr = null;
-  for (let i = 0; i <= AI_RETRIES; i++) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
-    try {
-      const res = await fetch(AI_ENDPOINT + encodeURIComponent(prompt), {
-        signal: ctrl.signal,
-        headers: { Accept: "text/plain" },
-      });
-      clearTimeout(timer);
-      if (res.status === 503 || res.status === 429) throw new Error(`服务繁忙（${res.status}）`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = (await res.text()).trim();
-      if (!text) throw new Error("空响应");
-      return text;
-    } catch (e) {
-      clearTimeout(timer);
-      lastErr = e;
-      if (i < AI_RETRIES) {
-        if (onRetry) onRetry(i + 1);
-        await new Promise((r) => setTimeout(r, 2500 * (i + 1))); // 2.5s → 5s 退避
+  for (const ch of channels) {
+    if (onChannel) onChannel(ch.name);
+    for (let i = 0; i <= AI_RETRIES; i++) {
+      try {
+        const text = await ch.run();
+        return { text, channel: ch.name };
+      } catch (e) {
+        lastErr = e;
+        if (i < AI_RETRIES) {
+          if (onRetry) onRetry(ch.name, i + 1);
+          await new Promise((r) => setTimeout(r, 2500 * (i + 1))); // 2.5s → 5s 退避
+        }
       }
     }
+    // 当前通道彻底失败 → 试下一个通道
   }
   throw lastErr || new Error("AI 服务不可达");
 }
 
-// 对外：生成适龄讲解
-export async function aiExplain(body, levelKey, { onRetry } = {}) {
-  return askAI(explainPrompt(body, levelKey), { onRetry });
+// ---------- 对外 API ----------
+// 返回 { text, source }，source ∈ "pollinations" | "openrouter" | "offline"
+export async function aiExplain(body, levelKey, { onRetry, onChannel } = {}) {
+  try {
+    const r = await runChain(explainPrompt(body, levelKey), { onRetry, onChannel });
+    return { text: r.text, source: r.channel };
+  } catch (e) {
+    // 所有在线通道失败 → 降级到站内知识库（内容依然来自站内真实数据）
+    return { text: offlineExplain(body, levelKey), source: "offline", error: e };
+  }
 }
 
-// 对外：生成 3 道小测题（防御性 JSON 提取，兼容模型偶尔带的代码块标记）
-export async function aiQuiz(body, { onRetry } = {}) {
-  const raw = await askAI(quizPrompt(body), { onRetry });
-  const m = raw.match(/\[[\s\S]*\]/);
-  if (!m) throw new Error("返回内容不含 JSON 数组");
-  const arr = JSON.parse(m[0]);
-  const clean = arr
-    .filter((t) => t && Array.isArray(t.options) && t.options.length === 4 && Number.isInteger(t.answer))
-    .map((t) => ({ q: String(t.q), options: t.options.map(String), answer: t.answer, explain: String(t.explain || "") }));
-  if (!clean.length) throw new Error("题目结构不完整");
-  return clean.slice(0, 3);
+export async function aiQuiz(body, { onRetry, onChannel } = {}) {
+  try {
+    const r = await runChain(quizPrompt(body), { onRetry, onChannel });
+    const m = r.text.match(/\[[\s\S]*\]/);
+    if (!m) throw new Error("返回内容不含 JSON 数组");
+    const arr = JSON.parse(m[0]);
+    const clean = arr
+      .filter((t) => t && Array.isArray(t.options) && t.options.length === 4 && Number.isInteger(t.answer))
+      .map((t) => ({ q: String(t.q), options: t.options.map(String), answer: t.answer, explain: String(t.explain || "") }));
+    if (!clean.length) throw new Error("题目结构不完整");
+    return { items: clean.slice(0, 3), source: r.channel };
+  } catch (e) {
+    const items = offlineQuiz(body);
+    if (!items.length) throw e;
+    return { items, source: "offline", error: e };
+  }
 }
 
 export const AI_LEVELS = LEVELS;
+export { DEFAULT_OPENROUTER_MODEL };

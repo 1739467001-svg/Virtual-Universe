@@ -89,7 +89,7 @@ canvas { display: block; }
   position: fixed;
   top: 16px;
   right: 16px;
-  z-index: 10;
+  z-index: 20; /* 高于右下角雷达(#flight-hud:10)，避免雷达遮挡卡片文字 */
   width: 300px;
   background: rgba(16, 18, 28, 0.85);
   backdrop-filter: blur(10px);
@@ -467,3 +467,78 @@ canvas { display: block; }
 .quiz-opt.correct { background: rgba(80, 220, 140, 0.18); border-color: rgba(80, 220, 140, 0.5); color: #c9f2d9; }
 .quiz-opt.wrong { background: rgba(255, 110, 90, 0.15); border-color: rgba(255, 110, 90, 0.45); color: #ffc9bd; }
 .quiz-explain { font-size: 11.5px; color: #9aa3b8; margin-top: 4px; }
+
+/* ---------- AI 来源标注 / 离线兜底 / 学习报告 / 模型通道设置 ---------- */
+.ai-tag-ai { color: #9fd8ff; }
+.ai-tag-offline { color: #ffd28a; }
+.ai-note {
+  font-size: 11px !important;
+  color: #9aa3b8;
+  margin: 6px 0 0 !important;
+  line-height: 1.5;
+}
+#ai-report {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+.report-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: 6px;
+  background: rgba(90, 150, 255, 0.1);
+}
+.report-grid b { font-size: 15px; color: #eaf2ff; }
+.report-grid span { font-size: 10px; color: #9aa3b8; text-align: center; }
+.report-weak { font-size: 11.5px !important; color: #ffc9bd !important; margin: 4px 0 0 !important; }
+.report-perfect { font-size: 12px !important; color: #c9f2d9 !important; margin: 4px 0 0 !important; }
+.report-actions { display: flex; gap: 6px; margin-top: 8px; }
+.report-actions button {
+  flex: 1;
+  font-size: 11px;
+  padding: 5px 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(90, 150, 255, 0.12);
+  color: #dce6ff;
+  cursor: pointer;
+}
+.report-actions button:hover { background: rgba(90, 150, 255, 0.28); }
+
+#ai-channel { margin-top: 10px; font-size: 11.5px; color: #9aa3b8; }
+#ai-channel summary { cursor: pointer; user-select: none; color: #9fd8ff; }
+.channel-body { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+.channel-body input {
+  font-size: 11px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 14, 26, 0.6);
+  color: #e8eeff;
+}
+.channel-body input:focus { outline: none; border-color: rgba(120, 180, 255, 0.55); }
+.channel-body button {
+  align-self: flex-start;
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(90, 150, 255, 0.16);
+  color: #dce6ff;
+  cursor: pointer;
+}
+.channel-body button:hover { background: rgba(90, 150, 255, 0.3); }
+
+/* 信息卡展开时，弱化右下角雷达小地图（内容优先，避免遮挡） */
+#flight-hud.dim { opacity: 0.18; pointer-events: none; transition: opacity 0.3s; }

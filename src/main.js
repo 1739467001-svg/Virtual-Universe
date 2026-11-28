@@ -945,6 +945,8 @@ function showInfo(body) {
   }
   infoCard.classList.remove("hidden");
   updateInfoLive();
+  // 信息卡展开时弱化右下角雷达，避免雷达盖住卡片文字（阅读内容优先）
+  document.getElementById("flight-hud").classList.add("dim");
   document.dispatchEvent(new CustomEvent("body-selected", { detail: body })); // 通知 AI 讲解员模块
 }
 
@@ -967,6 +969,7 @@ document.getElementById("info-close").addEventListener("click", () => {
   infoCard.classList.add("hidden");
   currentInfoBody = null;
   focusTarget = null;
+  document.getElementById("flight-hud").classList.remove("dim");
   document.dispatchEvent(new CustomEvent("info-closed")); // 复位 AI 区块
 });
 

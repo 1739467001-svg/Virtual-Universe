@@ -1,165 +1,230 @@
-# 🌌 VR 太阳系漫游 · Solar System
+# 🌌 SolarTales — VR Solar System × AI Space Classroom
 
-一个基于 **Three.js + WebXR** 的太阳系模拟与漫游项目。
-桌面端用鼠标即可自由漫游；接上 VR 头显（或手机 Cardboard）后，点 **Enter VR** 即可进入沉浸式宇宙。
+**A kid-sized tour of the solar system where an AI explains each planet at the child's own reading level — and then quizzes them on it.**
 
-无需构建、无需安装依赖、**完全离线可用**（Three.js 已打包进 `vendor/`）。
+[![Live on GitHub Pages](https://img.shields.io/badge/Live-GitHub%20Pages-2ea44f?style=flat-square)](https://1739467001-svg.github.io/Virtual-Universe/)
+[![Live on Vercel](https://img.shields.io/badge/Live-Vercel-000000?style=flat-square)](https://virtual-universe-eight.vercel.app)
+[![Repo](https://img.shields.io/badge/Repo-GitHub-181717?style=flat-square)](https://github.com/1739467001-svg/Virtual-Universe)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![CI](https://img.shields.io/badge/CI-Playwright%20E2E-success-21a366?style=flat-square)](https://github.com/1739467001-svg/Virtual-Universe/actions)
 
----
+> **Live app:** https://1739467001-svg.github.io/Virtual-Universe/ (also on Vercel: https://virtual-universe-eight.vercel.app)
+> **No install, no build step, no sign-up, no API key.** Open the link and fly.
 
-## ✨ 功能
-
-- **太阳 + 八大行星**：按"可观赏比例"缩放，保留相对大小与轨道顺序；太阳带颗粒纹理与光晕。
-- **真实行星贴图**：八大行星 + 太阳 + 月球均采用真实位图贴图（已随仓库打包，离线可用）；地球叠加**法线贴图**（地形起伏）、**高光贴图**（海洋反光）、**夜晚灯光自发光**（夜半球城市灯火）与独立飘动的云层。加载失败时自动回退到 Canvas 程序化纹理。
-- **Bloom 辉光后期**：太阳与日冕经 UnrealBloom + ACES 色调映射处理，明亮通透、富有电影感。
-- **银河天空盒**：真实 Milky Way 立方体贴图包裹整个场景，叠加近景星点增强纵深。
-- **太阳日冕/耀斑动画**：太阳外层光晕持续脉动、缓慢旋转，恒星「活」了起来。
-- **真实自转轴倾角**：地球 23.4°、天王星 97.8°（横躺打滚）、金星 177°（近乎倒转）等均按真实值。
-- **公转 + 自转**：各天体按相对真实周期运行（含金星/天王星的逆向自转），可见轨道线。
-- **卫星与行星环**：地球带月球；土星环含卡西尼缝，土星/天王星环随自转轴一起倾斜。
-- **小行星带**：火星与木星之间 1500 颗小行星缓慢公转。
-- **矮行星与更多卫星**：新增谷神星、冥王星；火星（火卫一/二）、木星（伽利略四卫）、土星（泰坦/瑞亚/恩克拉多斯）。
-- **彗星与流星雨**：两颗彗星沿椭圆轨道掠日、拖尾始终背向太阳；夜空不时划过流星。
-- **📅 真实星历**：一键把各行星/矮行星对齐到「今天此刻」的真实日心角位置；点击天体的信息卡还会显示其**与太阳/地球的实时距离（AU）**。基于 JPL 近似开普勒根数计算。
-- **🎬 自动导览 + 语音解说**：一键开启巡游，相机依次平滑飞向太阳与八大行星、悬停讲解，并用浏览器语音（Web Speech）朗读简介；可随时关闭语音或手动打断。
-- **🤖 AI 星际讲解员（2026-11-28 新增）**：信息卡内一键生成**适龄讲解**——🧒 幼儿 / 🎓 小学 / 🔬 中学三档深度可选；AI 只依据站内真实天文数据作答（提示词注入 `data.js` 事实，抑制幻觉）；响应 45 秒超时 + 503/429 自动指数退避重试，失败时显示降级文案与重试按钮，**漫游/信息卡等主功能不受任何影响**。
-- **⭐ AI 星际小测（2026-11-28 新增）**：AI 依据当前天体出 3 道单选题（选项即时判分：答对绿色高亮 / 答错标出正确项，附一句话解析）——看完讲解立刻动手，形成"看 → 听 → 测"的学习闭环。
-- **星空背景**：6000 颗星包裹整个场景。
-- **自由漫游**：鼠标拖拽旋转、滚轮缩放、右键平移。
-- **🚀 自由飞行（飞船视角）**：一键进入第一人称漫游，`WASD/QE` 平移、鼠标转向、`Shift` 加速、滚轮调速，真正驾驶相机近距离飞掠每一颗行星。
-- **🛰 沉浸飞行增强**：点行星名**平滑飞掠**过去并在合适距离悬停；右下角**仪表盘**实时显示速度/坐标/最近天体距离；右下角**小地图雷达**俯瞰你在太阳系中的位置与朝向；靠近行星**自动减速并防穿模**，可贴着表面环绕观测。
-- **点击聚焦**：点行星或左下角名称按钮，相机平滑跟随并弹出科普信息卡。
-- **时间控制**：暂停/继续、0–500× 调速。
-- **WebXR**：右下角 `Enter VR` 进入沉浸模式（需支持 WebXR 的浏览器 + 头显）。
+![SolarTales AI explainer](screenshots/01-ai-explainer.png)
 
 ---
 
-## 🌐 在线访问（免安装直接用）
+## 🎯 What is it?
 
-- **GitHub Pages**：https://1739467001-svg.github.io/Virtual-Universe/ —— 推送 `main` 即自动部署，与仓库代码始终一致
-- **Vercel**：https://virtual-universe-eight.vercel.app
+A 3D, VR-ready solar system built as a **real teaching tool** for an after-school AI & science class for kids aged 7–13 — and upgraded during the *Global AI Builder's Challenge* with an **AI space explainer** and an **AI quiz**.
 
-> AI 讲解/小测需联网调用模型通道（Pollinations.ai 免费匿名档）；漫游、导览、星历等主功能**完全离线可用**。
+Pick any planet → the info card shows its **real ephemeris for today** (actual distance to the Sun right now) → ask the AI for an explanation at **toddler / primary / teen** level → take a **3-question quiz** that is graded instantly with a one-line explanation → the class gets a **learning report** the teacher can copy and share.
 
-## 🚀 运行方法
+> **See → Listen → Test**, all inside one card. That is the whole product.
 
-因为用到了 ES Module 和 importmap，**不能直接双击打开 `index.html`**（`file://` 会被浏览器的跨域策略拦住），需要用一个本地静态服务器。任选一种：
+---
+
+## ✨ Highlights
+
+| | Feature |
+|---|---|
+| 🌍 **Real solar system** | Sun + 8 planets + 2 dwarf planets, real textures, real axial tilts, orbital motion, 1500-asteroid belt, comets, meteor showers, 6000-star sky |
+| 🛰️ **Real ephemeris** | One click aligns every body to its **actual position today** (JPL approximate Keplerian elements); the card shows live distance to Sun/Earth in AU |
+| 🤖 **AI age-adapted explainer** | One click → explanation written for 5-6 / 8-12 / 13-18 year olds. **Grounded in the app's own astronomy data**, so the numbers are never invented |
+| ⭐ **AI quiz** | 3 auto-generated single-choice questions per planet, instant grading (green ✅ / red ❌ + correct answer + explanation) |
+| 📚 **Offline knowledge base** | If the AI channel is unreachable, the app degrades to a **curated in-repo knowledge base** (11 bodies × 3 levels + 33 questions) — **the explainer never goes blank** |
+| 📊 **Classroom learning report** | Every explanation and answer is recorded **on the device only**; teacher gets explored-bodies count, accuracy, weak topics, one-click copy |
+| 🎬 **Guided tour + narration** | Auto-tour flies to every planet and reads it aloud (Web Speech, Chinese voice, interruptible) |
+| 🚀 **Free flight + dashboard** | First-person spaceship mode (WASD/QE, Shift boost), speed/position HUD, mini-map radar, auto-deceleration near planets |
+| 🌐 **Real-time multi-planet view** | Simultaneous inner-planet view + orbital trails + real-time distance readout |
+| 🥽 **WebXR** | `Enter VR` on WebXR-capable headsets |
+| 📱 **Responsive** | Desktop / tablet / phone layouts, covered by automated CI |
+
+---
+
+## 📸 Screenshots
+
+| AI explainer (primary level) | AI quiz + classroom report |
+|---|---|
+| ![AI explainer](screenshots/01-ai-explainer.png) | ![Quiz](screenshots/02-ai-quiz-and-report.png) |
+
+| Offline fallback (honest labeling) | Teen level (Pluto) |
+|---|---|
+| ![Offline](screenshots/03-offline-fallback.png) | ![Teen](screenshots/04-pluto-teen-level.png) |
+
+---
+
+## 🚀 Run it locally
+
+No build, no `npm install`, no bundler. Three.js is vendored in `vendor/`.
 
 ```bash
-# 方式一：Python（几乎人人都有）
-python3 -m http.server 8000
-
-# 方式二：Node
-npx serve .
+git clone https://github.com/1739467001-svg/Virtual-Universe.git
+cd Virtual-Universe
+python3 -m http.server 8000     # or: npx serve .
 ```
 
-然后浏览器打开 <http://localhost:8000> 即可。
+Open <http://localhost:8000>.
 
-> 推荐用 Chrome / Edge / Firefox 等现代浏览器。进入 VR 需要支持 WebXR 的浏览器与设备。
-
----
-
-## 🎮 操作
-
-| 操作 | 说明 |
-| --- | --- |
-| 左键拖拽 | 旋转视角 |
-| 滚轮 | 缩放（拉近/拉远） |
-| 右键拖拽 | 平移 |
-| 点击行星 / 名称按钮 | 飞过去并查看信息 |
-| 🚀 自由飞行 | 进入飞船视角，自由穿梭太阳系（见下） |
-| 📅 真实星历 | 把行星对齐到今天此刻的真实角位置 |
-| 🎬 导览 | 自动巡游八大行星并语音解说（再点结束） |
-| 🤖 AI 讲解员 | 信息卡内一键生成适龄讲解（幼儿/小学/中学三档） |
-| ⭐ AI 小测 | AI 依当前天体出 3 道单选题，即时判分+解析 |
-| 🏠 全景 | 回到初始全景视角 |
-| ⏸ / ▶ | 暂停 / 继续 |
-| 速度滑块 | 调整时间流速（×） |
-| Enter VR | 进入沉浸式 VR |
-
-### 🚀 自由飞行（飞船漫游）
-
-点击 **🚀 自由飞行**（或随时按 ESC 退出），即可亲自驾驶相机在太阳系中飞行，近距离观测每一颗行星：
-
-| 按键 | 说明 |
-| --- | --- |
-| 点击行星名按钮 | 平滑飞掠过去并在合适距离悬停 |
-| 移动鼠标 | 转向（指针锁定，像第一人称视角一样自由环顾） |
-| `W` / `S` | 前进 / 后退 |
-| `A` / `D` | 左移 / 右移 |
-| `Q` / `E` | 下降 / 上升 |
-| `Shift` | 加速（飞向远处行星时按住） |
-| 滚轮 | 调整飞行速度 |
-| `ESC` | 退出自由飞行，回到轨道视角 |
+> **Why a server?** The app uses ES modules + an import map, so `file://` is blocked by the browser's cross-origin policy. Any static server works.
+>
+> **Requirements:** a modern browser (Chrome / Edge / Firefox / Safari). **Only the AI features need internet** — the solar system, tour, ephemeris and info cards work fully offline.
 
 ---
 
-## 📁 项目结构
+## 🤖 The AI part (and why it's trustworthy)
+
+### Channel chain — the feature degrades, it doesn't die
 
 ```
-.
-├── index.html              # 入口：HUD、控制面板、importmap
-├── src/
-│   ├── main.js             # 场景搭建、动画循环、交互逻辑、Bloom 后期、自由飞行
-│   ├── data.js             # 太阳/行星/矮行星/卫星数据（尺寸/轨道/周期/倾角/科普）
-│   ├── ephemeris.js        # JPL 开普勒根数星历：真实角位置 + 实时距离计算
-│   ├── textures.js         # 真实贴图加载（含程序化回退）
-│   └── style.css           # 界面样式
-├── assets/textures/        # 打包的真实贴图（行星/太阳/月球/银河天空盒）
-└── vendor/three/           # 打包的 Three.js（离线，免 CDN）
-    ├── three.module.js
-    └── addons/
-        ├── controls/OrbitControls.js
-        ├── renderers/CSS2DRenderer.js
-        ├── postprocessing/ … # EffectComposer / UnrealBloomPass 等（Bloom 辉光）
-        ├── shaders/ …
-        └── webxr/VRButton.js
+① Pollinations.ai   (default, free, key-free, browser-direct, CORS open)
+        │  timeout 45s · 503/429 → exponential backoff retry ×2 (2.5s → 5s)
+        ▼
+② OpenRouter        (optional second channel, enabled if the user supplies their own key —
+        │             the key is stored in localStorage only, never in the repo)
+        ▼
+③ In-repo knowledge base  (always available: 11 bodies × 3 levels + 33 questions)
 ```
 
----
+**Honest labeling:** content produced by channel ①/② is tagged `🤖 <model> 生成`; fallback content is tagged `📚 站内知识库 · 离线兜底` with an explicit note. **Fallback output is never presented as live AI output.**
 
-## 🛠 技术说明
+### Anti-hallucination by construction
 
-- **比例不是真实比例**：真实尺度下行星相对太阳与轨道太小，肉眼几乎不可见。本项目对半径与轨道距离做了非线性压缩，**保留顺序与相对大小关系**，优先保证可观赏性。
-- **光照**：太阳处放置点光源，并刻意关闭了距离衰减（`decay=0`），让最远的海王星也能被照亮。
-- **行星外观**：默认加载 `assets/textures/` 下的真实位图贴图（含地球法线/高光/夜灯多层）；土星环仍用程序化生成（含卡西尼缝 + 透明带）。任一贴图加载失败会自动回退到 Canvas 程序化纹理，保证离线/弱网环境照常显示。
-- **后期与色彩**：`ACESFilmicToneMapping` + `UnrealBloomPass`，仅对太阳/日冕等高亮区域产生辉光（`threshold≈0.85`），行星表面保持清晰不泛白。
-- **自转轴倾角**：通过「公转 pivot → 竖直 holder → 倾斜 tiltGroup → 自转 mesh」的层级实现，行星环与卫星挂在 tiltGroup 上，随赤道面一起倾斜。
+The prompt **injects the app's own facts** (`src/data.js` — description + real parameters) and instructs the model to use *only* those. Verified in practice: the Mars explanation returned *1.52 AU / 687 days / 25.2° / 2 moons / Olympus Mons* — every number matches the in-app data, none invented.
 
-### 🎨 贴图素材出处
+### Multi-provider, key-free by default
 
-- 地球系列（日面 / 云层 / 夜灯 / 法线 / 高光）、月球、银河天空盒：[three.js](https://github.com/mrdoob/three.js) 官方示例素材（MIT/BSD）。
-- 其余行星（水星 / 金星 / 火星 / 木星 / 土星 / 天王星 / 海王星）与太阳：[threex.planets](https://github.com/jeromeetienne/threex.planets)（MIT）。
-- 贴图原始素材多源自 NASA / 公共领域影像。
+The public repo contains **no API key, no password, no secret** (and must stay that way for this competition). The default channel needs no key at all; an optional second channel is enabled locally by the user if they want a stronger model.
+
+Full disclosure, model selection rationale, quality assessment and human-verification records: **[docs/AI-DISCLOSURE.md](docs/AI-DISCLOSURE.md)**.
 
 ---
 
-## 🗺 后续可扩展
+## 📊 Classroom learning report
 
-- [x] 真实卫星影像贴图 + 法线/高光贴图（更高保真度）
-- [x] Bloom 辉光后期 + 银河天空盒 + 太阳日冕动画
-- [x] 沉浸飞行：一键飞抵 + 仪表盘 HUD + 小地图雷达 + 碰撞/自动减速
-- [x] 彗星、流星雨等动态天象 + 矮行星与更多卫星
-- [x] 真实星历数据（基于日期计算行星实际位置 + 实时距离）
-- [x] 自动导览 + 语音解说（Web Speech）
-- [x] AI 星际讲解员 + AI 星际小测（2026-11-28，见下方 AI 披露）
-- [ ] VR 手柄交互（抓取、瞬移、指向选取行星）
-- [ ] 移动端触屏摇杆适配
+Every AI explanation and every answered question is recorded **in `localStorage` on the device** — no account, no server, no upload. The teacher opens the report to see:
+
+- how many bodies were explored, how many explanations were generated, total questions answered, overall accuracy
+- which bodies the student keeps getting wrong (`需要再讲一遍`)
+- one-click **copy** of a plain-text report, and a **clear** button for the next class
+
+This is the part that turns a cool demo into a tool a teacher can actually use.
 
 ---
 
-## 🤖 AI 使用披露（AI Disclosure）
+## 🧪 Evaluation
 
-**成品中的 AI（AI in the finished project）**
+Full report with per-case expected/actual/evidence: **[docs/EVALUATION.md](docs/EVALUATION.md)**
 
-- **模型/通道**：Pollinations.ai 文本 API 的 `openai` 模型（免 key 匿名档，浏览器直连，CORS 开放）
-- **职责**：① 依据当前天体的站内数据生成三档适龄讲解；② 生成 3 道单选题并判分解析
-- **为什么选它**：零成本、无需 API key（公开仓库无密钥泄露风险）、响应快速、对少儿科普类短文本质量足够；备选付费端点仅增加成本不改变体验
-- **防幻觉设计**：提示词强制注入 `data.js` 的真实天文数据（desc/stats/星历），要求 AI "只依据以下事实"；实测 AI 输出的数字（如火星 687 天、1.52 AU）均来自站内数据
-- **质量评估**：三档语言深度人工比对（幼儿版明显简化措辞+拟人语气）；小测 JSON 结构做防御性解析（兼容代码块标记、过滤残缺题）；错误路径实测（503 → 自动重试 2 次 → 降级文案+重试按钮）
-- **局限**：生成内容可能偶有轻微表述偏差，正式课堂使用建议教师预览；免费通道高峰期可能短暂 503
+| # | Case | Type | Result |
+|---|---|---|---|
+| R2-1 | Mars · primary level explainer (live channel) | normal | ✅ |
+| R2-2 | Mars · AI quiz + instant grading | normal | ✅ |
+| R2-3 | Same body, switch level (primary → toddler) | repeat | ✅ |
+| R2-4 | Pluto · toddler level (edge body) | hard | ✅ |
+| R2-5 | Pluto · teen level (rigor + data accuracy) | hard | ✅ |
+| R2-6 | All online channels fail → in-repo fallback | failure path | ✅ |
+| R2-7 | Timeout → backoff retry → channel switch | failure path | ✅ |
+| R2-8 | Learning report record / accuracy / copy / clear | feature | ✅ |
+| R2-9 | CI E2E across desktop / tablet / phone | regression | ✅ |
+| R2-10 | Info-card vs. radar overlap defect | layout | ✅ fixed & re-verified |
 
-**开发过程中的 AI（AI during development）**
+**Two real defects were found and fixed during the hackathon** (unescaped AI output → `innerHTML`; radar HUD overlapping the info card). Both are documented in the evaluation report with before/after evidence.
 
-- **工具**：ZCode（AI 编码代理）辅助完成了本轮改进的全部代码（`src/ai.js`、`src/ai-ui.js`、`index.html`、`style.css`、`main.js` 接线）
-- **人工核查**：每一处改动均在本地 8088 端口起服务、于真实浏览器中逐功能点验证（讲解三档、小测答题、失败降级），确认后才提交（commit `1b2dd8b`）；3D 核心渲染逻辑（`main.js` 原有部分）未做任何改动
+---
+
+## 🏗 Architecture
+
+```
+index.html            markup + import map
+src/
+  main.js             scene, camera, fly mode, tour, ephemeris, info card   (1340 lines)
+  ai.js               AI channel chain: retry / backoff / fallback routing
+  ai-ui.js            explainer + quiz UI, source labeling, report wiring
+  knowledge.js        in-repo offline knowledge base (11 bodies × 3 levels, 33 questions)
+  report.js           local-only learning records (localStorage)
+  data.js             real astronomical parameters for every body
+  ephemeris.js        JPL approximate Keplerian propagation → real positions today
+  textures.js         procedural + real texture loading with graceful fallback
+  music.js            procedural ambient space soundtrack
+  style.css           all styling
+vendor/three/         Three.js (vendored → offline-capable, no CDN dependency)
+tests/                Playwright smoke tests (desktop / tablet / phone)
+.github/workflows/    E2E CI on every push + GitHub Pages deploy
+docs/                 evaluation, AI disclosure, architecture, privacy
+```
+
+More detail: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+
+---
+
+## 🔒 Privacy & safety
+
+- **No accounts, no tracking, no analytics, no telemetry.** The app never asks for a name, an email, or any personal data.
+- The learning report lives in `localStorage` on the device and can be wiped with one button.
+- AI requests contain **only the planet's public astronomical data** already displayed on screen — no child data, no identifiers.
+- AI responses are HTML-escaped before insertion.
+- The repository contains **no keys or secrets**; the optional user-supplied OpenRouter key never leaves the browser.
+
+Details: **[docs/PRIVACY.md](docs/PRIVACY.md)**
+
+---
+
+## 🌐 Third-party services & dependencies
+
+| Dependency | Purpose | License / terms |
+|---|---|---|
+| Three.js (vendored in `vendor/three/`) | 3D rendering | MIT |
+| Pollinations.ai | Text generation (free anonymous tier, optional) | Free public endpoint, no key |
+| OpenRouter | Optional second AI channel | User-supplied key, user's own account |
+| NASA / JPL public ephemeris | Real orbital positions | Public domain data |
+| Planet textures | Bundled in `assets/textures/` | Educational use |
+
+No other network calls are made. The app works offline apart from the AI features.
+
+---
+
+## 🏅 How this maps to the judging criteria
+
+| Criterion | Where this project answers it |
+|---|---|
+| **Problem Value & Practicality** | A real classroom tool for 7–13 year-olds, used in an actual after-school AI/science class; age-matched explanation is the core gap it fills; the learning report closes the loop for teachers |
+| **AI Integration & Development** | AI does two genuine jobs (explanation + quiz), with model-selection rationale, prompt-level grounding against hallucination, multi-provider failover, quality assessment and human verification — see [docs/AI-DISCLOSURE.md](docs/AI-DISCLOSURE.md) |
+| **Functionality & Reliability** | 10-case evaluation report with expected/actual/evidence, automated 3-device CI, and an honest failure path that degrades instead of breaking |
+| **Design & UX** | One card holds see → listen → test; emoji level buttons a preschooler can tap; instant color feedback; content-first layering fixes; responsive down to phones |
+
+---
+
+## 📄 Docs
+
+| File | Contents |
+|---|---|
+| [docs/EVALUATION.md](docs/EVALUATION.md) | Test cases, expected/actual/evidence, CI status, known limitations |
+| [docs/AI-DISCLOSURE.md](docs/AI-DISCLOSURE.md) | AI in the product + AI during development, model choice, human verification |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module map, data flow, design decisions |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | Data handling, no-tracking statement, child-safety notes |
+| [docs/开发历程.md](docs/开发历程.md) | Development timeline (Chinese) |
+
+---
+
+## 🧑 Author
+
+**Chen Junye (陈俊烨)** — solo. Teaches AI & science classes for kids aged 7–13 in Liangzhu, Hangzhou; this project started as a classroom tool and became a hackathon entry.
+
+---
+
+## 📜 License
+
+MIT — see [LICENSE](LICENSE). Astronomy data from NASA/JPL (public domain).
+
+---
+
+## 中文说明
+
+这是一个给 7–13 岁孩子用的 3D 太阳系漫游工具，本次黑客松期间新增了 **AI 星际讲解员**（幼儿/小学/中学三档适龄讲解）与 **AI 星际小测**（AI 出题、即时判分），并配 **课堂学习报告**（仅存本机，可一键复制给老师）。
+
+- **在线体验**：https://1739467001-svg.github.io/Virtual-Universe/ （无需安装、无需注册、无需 API key）
+- **本地运行**：`git clone` 后在仓库根目录执行 `python3 -m http.server 8000`，浏览器打开 `http://localhost:8000`
+- **AI 通道**：默认 Pollinations.ai 免费匿名通道（免 key）；失败时自动退避重试 → 切换通道 → 降级到仓库内置的**站内知识库**（11 个天体 × 3 档讲解 + 33 道题，内容全部来自站内真实天文数据）。兜底内容会被明确标注，不会伪装成 AI 实时输出。
+- **AI 披露**：见 [docs/AI-DISCLOSURE.md](docs/AI-DISCLOSURE.md)｜**评测报告**：见 [docs/EVALUATION.md](docs/EVALUATION.md)
