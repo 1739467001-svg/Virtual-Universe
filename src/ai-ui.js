@@ -97,8 +97,9 @@ async function runExplain() {
 }
 
 // ---- 小测 ----
+// 注意：只移除旧的题目节点，不要清空整个容器——容器里的来源标签（如「站内题库」）必须保留
 function renderQuiz(items) {
-  els.quiz.innerHTML = "";
+  els.quiz.querySelectorAll(".quiz-item").forEach((el) => el.remove());
   items.forEach((t, ti) => {
     const box = document.createElement("div");
     box.className = "quiz-item";

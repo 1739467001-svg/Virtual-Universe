@@ -83,3 +83,33 @@ test("设置刷新后保持", async ({ page }) => {
   await expect(page.locator("#speed-val")).toHaveText("20×"); // 刷新后仍是 20×
 });
 
+// AI 降级链路（失败路径 R2-6）：把在线 AI 通道全部掐断，
+// 断言讲解与小测自动降级到站内知识库/题库，且来源被诚实标注。
+// 该用例完全确定性——不依赖任何在线服务，因此适合放进 CI。
+test("AI 通道不可达时降级到站内知识库并诚实标注", async ({ page }) => {
+  await page.goto("/", { waitUntil: "load" });
+  await page.waitForSelector("#loading.hidden", { timeout: 30_000 });
+  await expandPanel(page);
+
+  // 拦截所有在线 AI 通道，模拟服务不可达
+  await page.route("**text.pollinations.ai/**", (route) => route.abort());
+  await page.route("**openrouter.ai/**", (route) => route.abort());
+
+  await page.getByRole("button", { name: "火星", exact: true }).click();
+  await page.waitForTimeout(3000); // 等飞抵 + 信息卡弹出
+
+  // 讲解：应降级并标注「站内知识库」
+  await page.locator("#ai-explain-btn").click();
+  await expect(page.locator("#ai-output")).toContainText("站内知识库", { timeout: 45_000 });
+  await expect(page.locator("#ai-output")).not.toContainText("正在连接", { timeout: 5_000 });
+  // 兜底内容必须是真实文案，不能是空白
+  const explainText = await page.locator("#ai-output").innerText();
+  expect(explainText.length, "兜底讲解不应为空").toBeGreaterThan(20);
+
+  // 小测：应降级并标注「站内题库」，且题目渲染出来
+  await page.locator("#ai-quiz-btn").click();
+  await expect(page.locator("#ai-quiz")).toContainText("站内题库", { timeout: 45_000 });
+  await expect(page.locator(".quiz-item").first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator(".quiz-opt").first()).toBeVisible();
+});
+
