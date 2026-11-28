@@ -17,6 +17,11 @@ let currentBody = null;
 let explainSeq = 0; // 防止连点/换星导致的旧响应覆盖新卡片
 let quizSeq = 0;
 
+// AI 返回文本先转义再进 innerHTML：防止标签破坏信息卡布局/注入脚本
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function resetAI() {
   els.output.classList.add("hidden");
   els.output.innerHTML = "";
@@ -50,7 +55,7 @@ async function runExplain() {
       },
     });
     if (seq !== explainSeq) return; // 已切到其他天体，丢弃过期响应
-    els.output.innerHTML = `<div class="ai-tag">${lv.label} 讲解</div><p>${text}</p>`;
+    els.output.innerHTML = `<div class="ai-tag">${lv.label} 讲解</div><p>${escapeHtml(text)}</p>`;
   } catch (e) {
     if (seq !== explainSeq) return;
     els.output.classList.add("ai-error");
@@ -70,7 +75,7 @@ function renderQuiz(items) {
   items.forEach((t, ti) => {
     const box = document.createElement("div");
     box.className = "quiz-item";
-    box.innerHTML = `<p class="quiz-q">${ti + 1}. ${t.q}</p>`;
+    box.innerHTML = `<p class="quiz-q">${ti + 1}. ${escapeHtml(t.q)}</p>`;
     t.options.forEach((opt, oi) => {
       const b = document.createElement("button");
       b.className = "quiz-opt";

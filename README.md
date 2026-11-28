@@ -34,6 +34,13 @@
 
 ---
 
+## 🌐 在线访问（免安装直接用）
+
+- **GitHub Pages**：https://1739467001-svg.github.io/Virtual-Universe/ —— 推送 `main` 即自动部署，与仓库代码始终一致
+- **Vercel**：https://virtual-universe-eight.vercel.app
+
+> AI 讲解/小测需联网调用模型通道（Pollinations.ai 免费匿名档）；漫游、导览、星历等主功能**完全离线可用**。
+
 ## 🚀 运行方法
 
 因为用到了 ES Module 和 importmap，**不能直接双击打开 `index.html`**（`file://` 会被浏览器的跨域策略拦住），需要用一个本地静态服务器。任选一种：
