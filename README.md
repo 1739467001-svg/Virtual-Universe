@@ -32,6 +32,8 @@ Pick any planet → the info card shows its **real ephemeris for today** (actual
 
 > **See → Listen → Test**, all inside one card. That is the whole product.
 
+**It is built for a real classroom, not a demo.** In an after-school AI & science class for 7–13 year-olds, three concrete constraints drove the design: the class is **mixed-age** (so the explanation is age-selectable), the teacher's laptop is **projected** (so there is a large-type projection mode), and the classroom **Wi-Fi is unreliable** (so the AI degrades to an in-repo knowledge base instead of going blank). The full account, including the known classroom limits, is in **[docs/CLASSROOM-NOTES.md](docs/CLASSROOM-NOTES.md)**.
+
 ---
 
 ## ✨ Highlights
@@ -47,6 +49,8 @@ Pick any planet → the info card shows its **real ephemeris for today** (actual
 | 📚 **Offline knowledge base** | If the AI channel is unreachable, the app degrades to a **curated in-repo knowledge base** (11 bodies × 3 levels + 33 questions) — **the explainer never goes blank** |
 | 📊 **Classroom learning report** | Every explanation and answer is recorded **on the device only**; teacher gets explored-bodies count, accuracy, weak topics, one-click copy |
 | 📽 **Projection mode** | One click turns the current body into a full-screen, large-type card for classroom projectors — control panel and radar fade away so the screen shows nothing but the lesson. `ESC` to exit |
+| 📱 **Installable (PWA)** | Add it to a tablet or phone home screen — works as an app in a classroom with an unstable Wi-Fi |
+| 🧭 **First-run guidance** | A three-step card tells a first-time user exactly where to start; it never covers the controls and disappears once a planet is picked |
 | 🎬 **Guided tour + narration** | Auto-tour flies to every planet and reads it aloud (Web Speech, Chinese voice, interruptible) |
 | 🚀 **Free flight + dashboard** | First-person spaceship mode (WASD/QE, Shift boost), speed/position HUD, mini-map radar, auto-deceleration near planets |
 | 🌐 **Real-time multi-planet view** | Simultaneous inner-planet view + orbital trails + real-time distance readout |
@@ -271,6 +275,7 @@ No other network calls are made. The app works offline apart from the AI feature
 | [docs/AI-DISCLOSURE.md](docs/AI-DISCLOSURE.md) | AI in the product + AI during development, model choice, human verification |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module map, data flow, design decisions |
 | [docs/PRIVACY.md](docs/PRIVACY.md) | Data handling, no-tracking statement, child-safety notes |
+| [docs/CLASSROOM-NOTES.md](docs/CLASSROOM-NOTES.md) | **Real classroom use** — the mixed-age class, the projector, the flaky Wi-Fi, and the three design decisions each one forced |
 | [docs/开发历程.md](docs/开发历程.md) | Development timeline (Chinese) |
 
 ---
