@@ -11,6 +11,21 @@
 > **Live app:** https://1739467001-svg.github.io/Virtual-Universe/ (also on Vercel: https://virtual-universe-eight.vercel.app)
 > **No install, no build step, no sign-up, no API key.** Open the link and fly.
 
+### ⏱ Reviewer, 30 seconds
+
+**What it is:** a 3D solar system a 7–13 year-old can actually learn from — pick a planet, get an explanation **written at their own reading level** by an LLM, then take a 3-question quiz that is graded instantly, then the teacher gets a learning report.
+
+**Why you should believe the AI part:**
+
+| | |
+|---|---|
+| **47 / 47** | every numeric claim the AI produced is traceable to the app's own astronomy data — verified by a reproducible script *and* hand review. **Zero hallucinations** ([report](docs/AI-QUALITY-REPORT.md)) |
+| **Never blank** | 3-level channel chain + an in-repo knowledge base: if the model is unreachable the explainer and the quiz still deliver — **and say so honestly** |
+| **16 test cases** | each with expected / actual / evidence, including two deliberate failure paths ([report](docs/EVALUATION.md)) |
+| **5 real bugs fixed** | found by me during the hackathon — including one that silently stopped the whole app from running, now blocked in CI |
+
+**Where to look:** [Live app](https://1739467001-svg.github.io/Virtual-Universe/) · [Evaluation](docs/EVALUATION.md) · [AI disclosure](docs/AI-DISCLOSURE.md) · [Classroom use](docs/CLASSROOM-NOTES.md)
+
 ![SolarTales AI explainer](screenshots/01-ai-explainer.png)
 
 ### 🎬 30-second product tour (real build, recorded from the live app)
