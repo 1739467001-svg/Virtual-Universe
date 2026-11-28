@@ -82,6 +82,20 @@
     <p id="info-desc"></p>
     <p id="info-live" class="hidden"></p>
     <ul id="info-stats"></ul>
+    <div id="ai-section">
+      <div id="ai-toolbar">
+        <span class="ai-label">🤖 AI 讲解员</span>
+        <select id="ai-level" title="讲解深度">
+          <option value="kid">🧒 幼儿</option>
+          <option value="primary" selected>🎓 小学</option>
+          <option value="teen">🔬 中学</option>
+        </select>
+        <button id="ai-explain-btn" title="AI 生成适龄讲解">✨ 讲解</button>
+        <button id="ai-quiz-btn" title="AI 出 3 道小测题">⭐ 小测</button>
+      </div>
+      <div id="ai-output" class="hidden"></div>
+      <div id="ai-quiz" class="hidden"></div>
+    </div>
   </div>
 
   <!-- 导览字幕 + 进度条 + 播放控制（屏幕底部,仅导览时显示）-->

@@ -14,6 +14,7 @@ import {
 } from "./textures.js";
 import { helioLongitude, earthDistanceAU, sunDistanceAU } from "./ephemeris.js";
 import { createAmbientMusic } from "./music.js";
+import "./ai-ui.js"; // AI 讲解员 & 星际小测（监听 body-selected / info-closed 事件）
 
 // ---------- 基础场景 ----------
 const scene = new THREE.Scene();
@@ -944,6 +945,7 @@ function showInfo(body) {
   }
   infoCard.classList.remove("hidden");
   updateInfoLive();
+  document.dispatchEvent(new CustomEvent("body-selected", { detail: body })); // 通知 AI 讲解员模块
 }
 
 // 实时星历数据：与太阳/地球的真实距离（AU），基于当前真实时刻
@@ -965,6 +967,7 @@ document.getElementById("info-close").addEventListener("click", () => {
   infoCard.classList.add("hidden");
   currentInfoBody = null;
   focusTarget = null;
+  document.dispatchEvent(new CustomEvent("info-closed")); // 复位 AI 区块
 });
 
 // ---------- 自适应分辨率（按帧率动态升降像素比）----------
