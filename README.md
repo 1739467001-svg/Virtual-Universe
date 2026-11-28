@@ -9,6 +9,7 @@
 [![CI](https://img.shields.io/badge/CI-Playwright%20E2E-success-21a366?style=flat-square)](https://github.com/1739467001-svg/Virtual-Universe/actions)
 
 > **Live app:** https://1739467001-svg.github.io/Virtual-Universe/ (also on Vercel: https://virtual-universe-eight.vercel.app)
+> **Project page (submission landing):** https://1739467001-svg.github.io/Virtual-Universe/landing/
 > **No install, no build step, no sign-up, no API key.** Open the link and fly.
 
 ### ⏱ Reviewer, 30 seconds

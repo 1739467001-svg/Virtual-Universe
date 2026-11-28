@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SolarTales · AI 太空课堂 — Global AI Builder's Challenge</title>
+<meta name="description" content="SolarTales：给 7-13 岁孩子的 3D 太阳系漫游。AI 按年龄讲解每颗行星、当场出题判分，并生成课堂学习报告。多通道 AI + 站内知识库兜底，永不空白。" />
+<meta name="theme-color" content="#070912" />
+<link rel="icon" href="../assets/icons/icon-192.png" />
+<style>
+  :root{
+    --ink:#eaf0ff; --ink2:#b9c2d8; --ink3:#7d879e;
+    --bg:#070912; --panel:rgba(255,255,255,.045); --line:rgba(255,255,255,.11);
+    --blue:#6ea8ff; --cyan:#8fe3ff; --gold:#ffc46b; --green:#68d99a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,sans-serif;
+    background-image:
+      radial-gradient(1100px 620px at 78% -8%, rgba(255,170,60,.13), transparent 62%),
+      radial-gradient(900px 560px at 8% 4%, rgba(90,150,255,.16), transparent 60%);
+    background-attachment:fixed;
+  }
+  a{color:var(--cyan)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  .eyebrow{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.15;margin:10px 0 14px;letter-spacing:-.5px}
+  h1 .grad{background:linear-gradient(96deg,#ffd28a,#ff9d6b 40%,#8fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:clamp(23px,3.4vw,32px);margin:0 0 8px;letter-spacing:-.3px}
+  .sub{color:var(--ink2);font-size:17.5px;max-width:660px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 8px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:11px;
+    text-decoration:none;font-weight:600;font-size:15px;border:1px solid transparent;transition:.18s;
+  }
+  .btn.primary{background:linear-gradient(96deg,#ffb14f,#ff8a5c);color:#241505;box-shadow:0 10px 30px rgba(255,150,70,.26)}
+  .btn.primary:hover{transform:translateY(-2px)}
+  .btn.ghost{border-color:var(--line);color:var(--ink);background:var(--panel)}
+  .btn.ghost:hover{background:rgba(255,255,255,.09)}
+  .btn small{opacity:.72;font-weight:500}
+
+  section{padding:56px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px;margin-top:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:16.5px}
+  .card p{margin:0;color:var(--ink2);font-size:14.5px}
+  .card .ico{font-size:22px;margin-bottom:8px;display:block}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:22px}
+  .stat{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:13px;padding:18px}
+  .stat b{display:block;font-size:29px;line-height:1.15;letter-spacing:-.6px}
+  .stat span{color:var(--ink3);font-size:12.5px}
+  .stat.ok b{color:var(--green)} .stat.blue b{color:var(--cyan)} .stat.gold b{color:var(--gold)}
+
+  .shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#05070f;margin-top:22px}
+  .shot img{display:block;width:100%}
+  .shot figcaption{font-size:12.5px;color:var(--ink3);padding:9px 13px;border-top:1px solid var(--line)}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px;font-size:14px}
+  .flow span{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 14px}
+  .flow em{color:var(--ink3);font-style:normal}
+
+  table{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+  th{color:var(--ink3);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+  td.ok{color:var(--green);font-weight:600;white-space:nowrap}
+
+  .quote{border-left:3px solid var(--gold);padding:4px 0 4px 18px;color:var(--ink2);font-size:16.5px;margin-top:18px}
+  footer{padding:44px 0 64px;color:var(--ink3);font-size:13.5px;border-top:1px solid rgba(255,255,255,.07)}
+  footer a{color:var(--ink2)}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:12.5px;color:var(--ink2);margin:0 6px 6px 0}
+  @media (max-width:640px){ .stat b{font-size:24px} section{padding:42px 0} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header style="padding:64px 0 46px">
+    <div class="eyebrow">Global AI Builder's Challenge 2026 · Submission</div>
+    <h1><span class="grad">SolarTales</span><br>VR 太阳系漫游 × AI 星际课堂</h1>
+    <p class="sub">
+      一个真的在教室里用的 3D 太阳系：孩子点任意行星，AI 按<strong>他自己的年龄</strong>讲解这颗行星，
+      当场出 3 道题检验，答完生成一份老师能用的学习报告。
+      <strong>多通道 AI + 站内知识库兜底，讲解永远不会空白。</strong>
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="../">🚀 立即体验 <small>无需安装 / 无需注册</small></a>
+      <a class="btn ghost" href="https://github.com/1739467001-svg/Virtual-Universe">💻 源码与评测</a>
+      <a class="btn ghost" href="https://github.com/1739467001-svg/Virtual-Universe/blob/main/docs/CLASSROOM-NOTES.md">🏫 真实课堂记录</a>
+    </div>
+    <div style="margin-top:14px">
+      <span class="pill">Three.js + WebXR</span><span class="pill">免 API key</span><span class="pill">中英双语 AI</span>
+      <span class="pill">投屏模式</span><span class="pill">PWA 可安装</span><span class="pill">离线兜底</span>
+    </div>
+  </header>
+
+  <section style="border-top:0;padding-top:8px">
+    <h2>🎬 30 秒看懂它</h2>
+    <p class="sub">下面是<strong>从线上站点真实录制</strong>的演示（点行星 → AI 讲解 → AI 小测 → 即时判分 → 学习报告）。</p>
+    <figure class="shot">
+      <img src="../assets/demo/solar-tales-demo.gif" alt="SolarTales demo" />
+      <figcaption>真实录屏 · 非合成动画 · <a href="../assets/demo/solar-tales-demo.mp4">下载 MP4（321 KB）</a></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>🎯 为什么需要它</h2>
+    <p class="sub">这是我在良渚给 7–13 岁孩子上 AI / 科学课时真实遇到的三件事——产品的每一个关键设计都来自它们。</p>
+    <div class="grid3">
+      <div class="card"><span class="ico">👥</span><h3>一个班，年龄差了 6 岁</h3><p>老师的口头解释只能取一个中间值：小的听不懂，大的觉得幼稚。<strong>分龄讲解</strong>让每个孩子拿到适合自己的那一份。</p></div>
+      <div class="card"><span class="ico">📽</span><h3>投影出来根本看不清</h3><p>信息卡在笔记本上是 300px 宽、12px 字，投影到大屏后排看不见。<strong>投屏模式</strong>一键放大成 56px 大标题的整页知识。</p></div>
+      <div class="card"><span class="ico">📶</span><h3>教室 Wi-Fi 从来不稳</h3><p>AI 一挂，课堂节奏就断了，20 个孩子的注意力就没了。<strong>站内知识库兜底</strong>让讲解与出题在任何网络下都有内容。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>🤖 AI 在这个产品里做三件事</h2>
+    <p class="sub">不是一个"接了个 API"的壳子：AI 承担三项真实职责，每一项都有可验证的质量证据。</p>
+    <div class="grid3">
+      <div class="card"><span class="ico">🗣</span><h3>适龄讲解</h3><p>选 🧒 幼儿 / 🎓 小学 / 🔬 中学，AI 用对应年龄的语言讲这颗行星，事实全部来自站内真实数据。</p></div>
+      <div class="card"><span class="ico">⭐</span><h3>当场出题判分</h3><p>AI 出 3 道单选题，点击即判分，答错标出正确项并给一句话解析。</p></div>
+      <div class="card"><span class="ico">🎬</span><h3>导览解说</h3><p>自动巡游时，AI 为每一站写一段解说并升级屏幕字幕，字幕条上标明这段文字来自模型还是站内知识库。</p></div>
+    </div>
+
+    <div class="flow">
+      <span>① Pollinations.ai（默认 · 免 key）</span><em>→ 失败</em>
+      <span>② OpenRouter（用户自备 key）</span><em>→ 失败</em>
+      <span>③ 站内知识库（永远可用）</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat ok"><b>47 / 47</b><span>AI 输出的数字断言全部可追溯到站内事实，零幻觉</span></div>
+      <div class="stat blue"><b>19</b><span>测试用例（含 3 条失败路径 + 1 条发布守卫）</span></div>
+      <div class="stat gold"><b>5</b><span>活动期发现并修复的真实缺陷</span></div>
+      <div class="stat"><b>3</b><span>CI 守卫（链接期导出名 / 版本号 / 三端 E2E）</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>🔁 出错了会怎样（不空白、不白屏）</h2>
+    <table>
+      <thead><tr><th>情况</th><th>系统的反应</th><th>证据</th></tr></thead>
+      <tbody>
+        <tr><td>模型接口 503 / 429</td><td>指数退避重试 → 切换下一通道 → 站内知识库兜底，并<strong>明确标注</strong>来源</td><td class="ok">R2-6 ✅</td></tr>
+        <tr><td>完全断网</td><td>讲解与小测照常出内容，漫游 / 星历 / 导览零影响</td><td class="ok">R2-7 ✅</td></tr>
+        <tr><td>免费通道限流（每 IP 每 45 秒 1 次）</td><td>10 分钟结果缓存复用 + 限流专用退避 + UI 显示限流状态</td><td class="ok">R2-12 ✅</td></tr>
+        <tr><td>AI 返回带标签的文本</td><td>HTML 转义后再入 DOM，杜绝注入与布局破坏</td><td class="ok">R2-1 ✅</td></tr>
+      </tbody>
+    </table>
+    <figure class="shot">
+      <img src="../screenshots/03-offline-fallback.png" alt="offline fallback" />
+      <figcaption>通道全失败时：自动降级到站内知识库，并如实标注来源</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>🏫 真实课堂</h2>
+    <p class="quote">
+      "一个班 7 到 13 岁，投影用笔记本，Wi-Fi 从来不稳——这三件事决定了这个产品长什么样。"
+    </p>
+    <p class="sub" style="margin-top:14px">完整的课堂使用记录、环节拆解与<strong>已知局限</strong>见
+      <a href="https://github.com/1739467001-svg/Virtual-Universe/blob/main/docs/CLASSROOM-NOTES.md">docs/CLASSROOM-NOTES.md</a>。</p>
+  </section>
+
+  <section>
+    <h2>👤 作者</h2>
+    <p class="sub">
+      <strong>陈俊烨（Chen Junye）</strong> · 浙江工商大学信电人工智能学院研究生 · 中国科学院杭州医学研究所工业智能体开发 ·
+      良渚 7–13 岁少儿 AI / 科学课授课教师 · 20+ 场 AI 黑客松全角色经验（参赛者 → 主办方负责人 → 评委）。
+    </p>
+  </section>
+
+  <footer>
+    <div class="wrap" style="padding:0">
+      <p>
+        <a href="../">🚀 在线体验</a> ·
+        <a href="https://github.com/1739467001-svg/Virtual-Universe">💻 GitHub 源码</a> ·
+        <a href="https://github.com/1739467001-svg/Virtual-Universe/blob/main/docs/EVALUATION.md">🧪 评测报告</a> ·
+        <a href="https://github.com/1739467001-svg/Virtual-Universe/blob/main/docs/AI-DISCLOSURE.md">🤖 AI 披露</a> ·
+        <a href="https://github.com/1739467001-svg/Virtual-Universe/blob/main/docs/CLASSROOM-NOTES.md">🏫 课堂记录</a>
+      </p>
+      <p style="margin-top:10px">SolarTales · MIT License · Three.js · 数据来自 NASA / JPL 公开天文资料 · AI 通道 Pollinations.ai / OpenRouter</p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
