@@ -6,15 +6,15 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { SUN, PLANETS, DWARFS } from "./data.js?v=20261128e";
+import { SUN, PLANETS, DWARFS } from "./data.js?v=20261128f";
 import {
   planetTexture, cloudTexture, ringTexture, sunTexture,
   earthNightTexture, earthNormalTexture, earthSpecularTexture, moonTexture,
   gasAtmosphereTexture, redSpotTexture,
-} from "./textures.js?v=20261128e";
-import { helioLongitude, earthDistanceAU, sunDistanceAU } from "./ephemeris.js?v=20261128e";
-import { createAmbientMusic } from "./music.js?v=20261128e";
-import "./ai-ui.js?v=20261128e"; // AI 讲解员 & 星际小测（监听 body-selected / info-closed 事件）
+} from "./textures.js?v=20261128f";
+import { helioLongitude, earthDistanceAU, sunDistanceAU } from "./ephemeris.js?v=20261128f";
+import { createAmbientMusic } from "./music.js?v=20261128f";
+import "./ai-ui.js?v=20261128f"; // AI 讲解员 & 星际小测（监听 body-selected / info-closed 事件）
 
 // ---------- 基础场景 ----------
 const scene = new THREE.Scene();

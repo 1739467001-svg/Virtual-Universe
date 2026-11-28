@@ -4,8 +4,8 @@
 // 失败路径（R5 证据）：所有在线通道超时/503 → 自动退避重试 → 切换下一通道 →
 //          仍失败则降级到站内知识库并给出明确提示；主功能（漫游/信息卡）完全不受影响。
 
-import { aiExplain, aiQuiz, AI_LEVELS, AI_LEVELS_EN, getOpenRouterConfig, saveOpenRouterConfig } from "./ai.js?v=20261128e";
-import { markExplained, recordAnswer, getReport, reportText, clearReport } from "./report.js?v=20261128e";
+import { aiExplain, aiQuiz, AI_LEVELS, AI_LEVELS_EN, getOpenRouterConfig, saveOpenRouterConfig } from "./ai.js?v=20261128f";
+import { markExplained, recordAnswer, getReport, reportText, clearReport } from "./report.js?v=20261128f";
 
 const $ = (id) => document.getElementById(id);
 const els = {

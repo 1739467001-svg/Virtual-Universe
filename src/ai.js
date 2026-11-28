@@ -7,7 +7,7 @@
 //          并在 UI 上明确标注当前内容来源（不把兜底内容伪装成 AI 输出）。
 // 合规：仓库内不含任何 API key / 密码，浏览器直连模型服务，服务端不落用户数据。
 
-import { offlineExplain, offlineQuiz } from "./knowledge.js?v=20261128e";
+import { offlineExplain, offlineQuiz } from "./knowledge.js?v=20261128f";
 
 const POLLINATIONS_ENDPOINT = "https://text.pollinations.ai/";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
