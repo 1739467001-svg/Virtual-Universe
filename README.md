@@ -53,6 +53,10 @@ Pick any planet → the info card shows its **real ephemeris for today** (actual
 |---|---|
 | ![Offline](screenshots/03-offline-fallback.png) | ![Teen](screenshots/04-pluto-teen-level.png) |
 
+| Responsive on phones | Toddler level |
+|---|---|
+| ![Mobile](screenshots/06-mobile-responsive.png) | ![Toddler](screenshots/05-kid-level.png) |
+
 ---
 
 ## 🚀 Run it locally

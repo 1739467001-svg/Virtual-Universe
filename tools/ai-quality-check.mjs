@@ -79,11 +79,34 @@ async function generate(prompt, timeoutMs = 45000) {
       signal: ctrl.signal,
       headers: { Accept: "text/plain" },
     });
-    if (!res.ok) throw new Error("HTTP " + res.status);
+    if (!res.ok) {
+      const e = new Error("HTTP " + res.status);
+      e.status = res.status;
+      throw e;
+    }
     return (await res.text()).trim();
   } finally {
     clearTimeout(timer);
   }
+}
+
+// 免费档限流：每 IP 每 45 秒 1 次 → 遇到 402/429/503 时等待窗口再重试
+const RATE_LIMIT_WAIT_MS = 50000;
+
+async function generateWithRetry(prompt, attempts = 3) {
+  let lastErr;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await generate(prompt);
+    } catch (e) {
+      lastErr = e;
+      if (i < attempts - 1) {
+        console.error(`    (${e.status || e.name} → 等待限流窗口 ${RATE_LIMIT_WAIT_MS / 1000}s 后重试)`);
+        await new Promise((r) => setTimeout(r, RATE_LIMIT_WAIT_MS));
+      }
+    }
+  }
+  throw lastErr;
 }
 
 const bodies = [SUN, ...PLANETS, ...DWARFS];
@@ -96,7 +119,7 @@ for (const body of bodies) {
   let text = "";
   let err = "";
   try {
-    text = await generate(explainPrompt(body));
+    text = await generateWithRetry(explainPrompt(body));
   } catch (e) {
     err = e.name === "AbortError" ? "超时" : e.message;
   }
@@ -111,7 +134,7 @@ for (const body of bodies) {
   console.error(
     `${body.enName.padEnd(9)} 断言 ${String(claims.length).padStart(3)} 个 · 站内可核 ${claims.length - unsupported.length} · 待人工判定 ${unsupported.length}${err ? " · ERR " + err : ""}`
   );
-  await new Promise((r) => setTimeout(r, 1200)); // 稍作间隔，避免触发频率限制
+  await new Promise((r) => setTimeout(r, 48000)); // 免费档限流：每 IP 每 45 秒 1 次
 }
 
 const rate = totalClaims ? supported / totalClaims : 0;
