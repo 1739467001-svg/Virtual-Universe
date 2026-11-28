@@ -646,3 +646,16 @@ body.projection #ai-lang { font-size: 20px; padding: 10px 12px; }
 @media (max-width: 640px) {
   #onboarding { right: 10px; bottom: 10px; left: 10px; width: auto; }
 }
+
+/* 导览字幕上的解说来源徽章（🤖 在线模型 / 📚 站内知识库） */
+#tour-source {
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  color: #9fd8ff;
+  background: rgba(90, 150, 255, 0.16);
+  border: 1px solid rgba(120, 180, 255, 0.28);
+  white-space: nowrap;
+}
+#tour-source.hidden { display: none; }
+#tour-source.offline { color: #ffd28a; background: rgba(255, 180, 90, 0.12); border-color: rgba(255, 190, 110, 0.3); }

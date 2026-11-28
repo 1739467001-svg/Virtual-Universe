@@ -4,8 +4,8 @@
 // 失败路径（R5 证据）：所有在线通道超时/503 → 自动退避重试 → 切换下一通道 →
 //          仍失败则降级到站内知识库并给出明确提示；主功能（漫游/信息卡）完全不受影响。
 
-import { aiExplain, aiQuiz, AI_LEVELS, AI_LEVELS_EN, getOpenRouterConfig, saveOpenRouterConfig } from "./ai.js?v=20261128f";
-import { markExplained, recordAnswer, getReport, reportText, clearReport } from "./report.js?v=20261128f";
+import { aiExplain, aiQuiz, AI_LEVELS, AI_LEVELS_EN, getOpenRouterConfig, saveOpenRouterConfig } from "./ai.js?v=20261128g";
+import { markExplained, recordAnswer, getReport, reportText, clearReport } from "./report.js?v=20261128g";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -301,6 +301,25 @@ document.addEventListener("body-selected", (e) => {
 document.addEventListener("info-closed", () => {
   currentBody = null;
   resetAI();
+});
+
+// ---------- AI 导览解说（渐进增强）----------
+// main.js 在切换到某一站时派发 "tour-narration"，这里用与信息卡相同的模型通道
+// 生成一段适龄讲解，回填到字幕条。失败/限流时 aiExplain 会自动降级到站内知识库，
+// 因此这条路径**永远有内容**，导览节奏也不会被 AI 延迟拖住。
+document.addEventListener("tour-narration", async (e) => {
+  const { body, onText } = e.detail || {};
+  if (!body || typeof onText !== "function") return;
+  const lang = currentLang();
+  const levelKey = els.level ? els.level.value : "primary";
+  try {
+    const res = await aiExplain(body, levelKey, { lang });
+    if (!res || !res.text) return;
+    const name = lang === "en" ? body.enName : body.name;
+    onText(`${name}。${res.text}`, res.source);
+  } catch (err) {
+    // 导览解说失败：保持站内文案，不打扰用户
+  }
 });
 
 initChannelSettings();

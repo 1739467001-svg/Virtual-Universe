@@ -6,15 +6,15 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { SUN, PLANETS, DWARFS } from "./data.js?v=20261128f";
+import { SUN, PLANETS, DWARFS } from "./data.js?v=20261128g";
 import {
   planetTexture, cloudTexture, ringTexture, sunTexture,
   earthNightTexture, earthNormalTexture, earthSpecularTexture, moonTexture,
   gasAtmosphereTexture, redSpotTexture,
-} from "./textures.js?v=20261128f";
-import { helioLongitude, earthDistanceAU, sunDistanceAU } from "./ephemeris.js?v=20261128f";
-import { createAmbientMusic } from "./music.js?v=20261128f";
-import "./ai-ui.js?v=20261128f"; // AI 讲解员 & 星际小测（监听 body-selected / info-closed 事件）
+} from "./textures.js?v=20261128g";
+import { helioLongitude, earthDistanceAU, sunDistanceAU } from "./ephemeris.js?v=20261128g";
+import { createAmbientMusic } from "./music.js?v=20261128g";
+import "./ai-ui.js?v=20261128g"; // AI 讲解员 & 星际小测（监听 body-selected / info-closed 事件）
 
 // ---------- 基础场景 ----------
 const scene = new THREE.Scene();
@@ -802,6 +802,7 @@ const tourEls = {
   name: document.getElementById("tour-stop-name"),
   sub: document.getElementById("tour-subtitle"),
   fill: document.getElementById("tour-fill"),
+  source: document.getElementById("tour-source"),
   toggle: document.getElementById("tour-toggle"),
   pause: document.getElementById("tour-pause"),
 };
@@ -860,6 +861,37 @@ function tourGoto(i) {
   tourEls.step.textContent = `第 ${i + 1} / ${tour.seq.length} 站`;
   tourEls.name.textContent = body.name;
   tourEls.sub.textContent = `${body.name}。${body.desc}`;
+  // 渐进增强：向 AI 模块要一段适龄讲解，拿到后升级字幕（拿不到就用上面的站内文案，不影响导览）
+  requestTourNarration(body, i);
+}
+
+// ---------- AI 导览解说（渐进增强）----------
+// 设计要点：
+//   1) 导览节奏由"本站停留时长"控制，**不能等 AI**——所以先用站内文案立即上屏；
+//   2) AI 版本到达后只升级字幕（投屏时正是学生/全班在看的那行字）；
+//   3) 拿不到（限流/失败）就保持站内文案，导览体验零降级；
+//   4) main.js 不直接依赖 AI 模块，仍通过事件解耦（AI 层失败不会波及场景）。
+function requestTourNarration(body, index) {
+  document.dispatchEvent(
+    new CustomEvent("tour-narration", {
+      detail: {
+        body,
+        onText: (text, source) => {
+          // 只更新"当前这一站"的字幕，避免慢响应串台
+          if (!tour.active || tour.index !== index) return;
+          tourEls.sub.textContent = text;
+          tourEls.sub.dataset.source = source || "offline";
+          // 字幕条上标出这段解说来自哪里（AI 在线 / 站内知识库）
+          if (tourEls.source) {
+            const isAi = source && source !== "offline";
+            tourEls.source.textContent = isAi ? `🤖 ${source}` : "📚 站内知识库";
+            tourEls.source.classList.toggle("offline", !isAi);
+            tourEls.source.classList.remove("hidden");
+          }
+        },
+      },
+    })
+  );
 }
 
 function setTourProgress(frac) {

@@ -299,7 +299,13 @@ No other network calls are made. The app works offline apart from the AI feature
 
 ## 🧑 Author
 
-**Chen Junye (陈俊烨)** — solo. Teaches AI & science classes for kids aged 7–13 in Liangzhu, Hangzhou; this project started as a classroom tool and became a hackathon entry.
+**Chen Junye (陈俊烨)** — solo.
+
+- Graduate student, **School of Information & Electronic Engineering / AI, Zhejiang Gongshang University**; also builds industrial AI agents at the **Hangzhou Institute of Medical Research, Chinese Academy of Sciences**
+- **Teaches AI games, AI programming, AI modelling and 3D printing to kids aged 7–13 in Liangzhu, Hangzhou** (Apr–Sep 2026) — this project started as a classroom tool, not as a demo
+- **20+ AI hackathons in every role** — participant → volunteer → co-organiser → lead organiser → field lead → mentor → judge, with wins at the GDPS Astron hackathon (1st prize), Baidu Qianfan Agent Camp (best technical award) and SenseAudio Skills Challenge (2nd prize); also mentored teen teams to awards at the Shenzhen 微光 youth hackathon and the Hangzhou AGENT BUILDER HACKATHON
+
+**Why this problem found me:** I spend every week in front of a mixed-age class (7 to 13) where one explanation cannot serve everyone, a projector makes small text unreadable, and the classroom Wi-Fi is never reliable. The age-adapted explainer, the projection mode and the offline fallback in this project are not features invented for a competition — they are the three things that classroom reality forced me to build.
 
 ---
 
