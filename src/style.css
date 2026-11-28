@@ -542,3 +542,50 @@ canvas { display: block; }
 
 /* 信息卡展开时，弱化右下角雷达小地图（内容优先，避免遮挡） */
 #flight-hud.dim { opacity: 0.18; pointer-events: none; transition: opacity 0.3s; }
+
+/* ---------- 投屏模式（Projection Mode）----------
+   真实课堂：老师投影给全班看。普通信息卡在投影仪上字号太小，
+   投屏模式把当前天体放大成居中的大卡片，并隐藏干扰元素。 */
+#projection-hint {
+  font-size: 11px !important;
+  color: #9fd8ff !important;
+  margin: 0 0 10px !important;
+  letter-spacing: 0.5px;
+}
+body.projection #controls,
+body.projection #flight-hud { display: none !important; }
+body.projection #hud-top .hint { opacity: 0.35; }
+body.projection #info-card {
+  width: min(88vw, 1080px);
+  right: 50%;
+  top: 50%;
+  transform: translate(50%, -50%);
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 44px 52px;
+  background: rgba(8, 10, 18, 0.96);
+  border-color: rgba(120, 180, 255, 0.28);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+body.projection #info-card.hidden { transform: translate(50%, -50%) scale(0.96); }
+body.projection #info-card h2 { font-size: 56px; margin-bottom: 18px; }
+body.projection #info-card p { font-size: 30px; line-height: 1.7; margin-bottom: 22px; }
+body.projection #info-live { font-size: 24px; padding: 14px 18px; margin-bottom: 18px; }
+body.projection #info-stats { font-size: 26px; margin-bottom: 24px; }
+body.projection #info-stats li { padding: 10px 0; border-bottom-color: rgba(255, 255, 255, 0.12); }
+body.projection #info-stats li span { font-size: 30px; }
+body.projection #ai-toolbar { gap: 12px; margin-bottom: 10px; }
+body.projection #ai-toolbar .ai-label { font-size: 22px; }
+body.projection #ai-level { font-size: 20px; padding: 10px 12px; }
+body.projection #ai-toolbar button { font-size: 20px; padding: 12px 22px; }
+body.projection #ai-output p { font-size: 32px !important; line-height: 1.75; }
+body.projection #ai-output .ai-tag,
+body.projection #ai-quiz .ai-tag { font-size: 20px; margin-bottom: 10px; }
+body.projection .ai-note { font-size: 18px !important; }
+body.projection .quiz-q { font-size: 30px; margin-bottom: 12px; }
+body.projection .quiz-opt { font-size: 26px; padding: 14px 18px; margin-bottom: 8px; }
+body.projection .quiz-explain { font-size: 22px; }
+body.projection #ai-report { padding: 20px; }
+body.projection .report-grid b { font-size: 34px; }
+body.projection .report-grid span { font-size: 18px; }
+body.projection #info-close { font-size: 34px; width: 52px; height: 52px; }

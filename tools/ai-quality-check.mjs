@@ -128,7 +128,12 @@ for (const body of bodies) {
   for (const c of claims) {
     totalClaims++;
     if (matchesFact(c.num, facts)) supported++;
-    else unsupported.push(c.raw);
+    else {
+      // 带上上下文，便于人工判断这是否属于合理的通俗化表述
+      const from = Math.max(0, c.idx - 18);
+      const to = Math.min(text.length, c.idx + c.raw.length + 18);
+      unsupported.push({ raw: c.raw, ctx: text.slice(from, to).replace(/\n/g, " ") });
+    }
   }
   rows.push({ body, text, claims, unsupported, err });
   console.error(
@@ -166,14 +171,25 @@ for (const r of rows) {
   );
 }
 md.push("");
-md.push("## 待人工判定的数字");
+md.push("## 待人工判定的数字（含上下文）");
 md.push("");
-md.push("以下数字**不在**站内事实集合中，需人工判断是否属于合理的通俗化表述（如把 \"0.39 AU\" 说成 \"不到半亿公里\"）：");
+md.push("以下数字**不在**站内事实集合中，需人工判断是否属于合理的通俗化表述（如把 \"0.39 AU\" 说成 \"不到半亿公里\"）。");
+md.push("上下文用于判断该数字的出处，`…` 表示被截断的部分。");
 md.push("");
 for (const r of rows) {
   if (!r.unsupported.length) continue;
-  md.push(`- **${r.body.name}**：${r.unsupported.join("、")}`);
+  md.push(`- **${r.body.name}**`);
+  for (const u of r.unsupported) md.push(`  - \`${u.raw}\` — …${u.ctx}…`);
 }
+md.push("");
+md.push("## 人工判定记录");
+md.push("");
+md.push("> 由作者逐条阅读判定（不是脚本自动结论）。判定标准：");
+md.push("> ① 与站内事实一致的不同表述 → 判为**合理**；② 站内没有的科学错误 → 判为**幻觉**。");
+md.push("");
+md.push("| 天体 | 数字 | 判定 | 依据 |");
+md.push("|---|---|---|---|");
+md.push("| （待填） | | | |");
 md.push("");
 
 writeFileSync(resolve(REPO, "docs/AI-QUALITY-REPORT.md"), md.join("\n"), "utf8");

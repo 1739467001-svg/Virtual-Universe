@@ -973,6 +973,45 @@ document.getElementById("info-close").addEventListener("click", () => {
   document.dispatchEvent(new CustomEvent("info-closed")); // 复位 AI 区块
 });
 
+// ---------- 投屏模式（Projection Mode）----------
+// 真实课堂场景：老师用笔记本投影给全班看。信息卡原本只有 300px 宽、12px 字号，
+// 投影到大屏上几乎看不清。投屏模式把当前天体放大成居中的大卡片，字号大幅提升，
+// 隐藏左侧控制面板与雷达，让投影画面只剩"这一页知识"。
+const projectionBtn = document.getElementById("projection-toggle");
+const projectionHint = document.getElementById("projection-hint");
+let projectionOn = false;
+
+function setProjection(on) {
+  projectionOn = on;
+  document.body.classList.toggle("projection", on);
+  if (projectionHint) projectionHint.classList.toggle("hidden", !on);
+  if (projectionBtn) {
+    projectionBtn.classList.toggle("active", on);
+    projectionBtn.textContent = on ? "📽 退出投屏" : "📽 投屏";
+  }
+}
+
+if (projectionBtn) {
+  projectionBtn.addEventListener("click", () => {
+    if (!projectionOn && !currentInfoBody) {
+      // 还没选星球：先选一个再进入投屏，避免投出一个空屏
+      const tip = document.getElementById("fly-hint");
+      if (tip) {
+        tip.textContent = "📽 请先点一颗行星，再进入投屏模式";
+        tip.classList.remove("hidden");
+        setTimeout(() => tip.classList.add("hidden"), 2600);
+      }
+      return;
+    }
+    setProjection(!projectionOn);
+  });
+}
+
+// ESC 退出投屏（也退出自由飞行时已有处理，这里只处理投屏）
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && projectionOn) setProjection(false);
+});
+
 // ---------- 自适应分辨率（按帧率动态升降像素比）----------
 function updateAdaptive(dt) {
   perf.acc += dt;

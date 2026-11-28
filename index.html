@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>VR 太阳系漫游 · Solar System</title>
-  <link rel="stylesheet" href="src/style.css" />
+  <!-- 资源版本号：发布新版本时同步递增，避免浏览器/代理缓存旧代码（评委与评审看到的一定是最新版） -->
+  <link rel="stylesheet" href="src/style.css?v=20261128b" />
 </head>
 <body>
   <!-- 加载提示 -->
@@ -26,6 +27,7 @@
       <button id="fly-toggle" title="自由飞行：以飞船视角在太阳系中漫游">🚀 自由飞行</button>
       <button id="ephemeris-align" title="把行星对齐到今天的真实角位置">📅 真实星历</button>
       <button id="tour-toggle" title="自动导览：依次飞向每颗行星并讲解">🎬 导览</button>
+      <button id="projection-toggle" title="投屏模式：把当前星球放大成适合投影的大卡片（按 ESC 退出）">📽 投屏</button>
       <button id="music-toggle" title="背景音乐：太空氛围纯音乐" class="active">🎵 音乐</button>
       <button id="speed-collapse" title="展开 / 收起速度控制" aria-expanded="true">⏱ 速度 ▲</button>
     </div>
@@ -78,6 +80,7 @@
   <!-- 信息卡片 -->
   <div id="info-card" class="hidden">
     <button id="info-close">×</button>
+    <p id="projection-hint" class="hidden">📽 投屏模式 · 按 ESC 退出</p>
     <h2 id="info-name"></h2>
     <p id="info-desc"></p>
     <p id="info-live" class="hidden"></p>
@@ -144,6 +147,7 @@
     }
   }
   </script>
-  <script type="module" src="src/main.js"></script>
+  <!-- 主模块：必须在 importmap 之后声明；带版本号以规避缓存 -->
+  <script type="module" src="src/main.js?v=20261128b"></script>
 </body>
 </html>

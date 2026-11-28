@@ -35,6 +35,7 @@ Pick any planet → the info card shows its **real ephemeris for today** (actual
 | ⭐ **AI quiz** | 3 auto-generated single-choice questions per planet, instant grading (green ✅ / red ❌ + correct answer + explanation) |
 | 📚 **Offline knowledge base** | If the AI channel is unreachable, the app degrades to a **curated in-repo knowledge base** (11 bodies × 3 levels + 33 questions) — **the explainer never goes blank** |
 | 📊 **Classroom learning report** | Every explanation and answer is recorded **on the device only**; teacher gets explored-bodies count, accuracy, weak topics, one-click copy |
+| 📽 **Projection mode** | One click turns the current body into a full-screen, large-type card for classroom projectors — control panel and radar fade away so the screen shows nothing but the lesson. `ESC` to exit |
 | 🎬 **Guided tour + narration** | Auto-tour flies to every planet and reads it aloud (Web Speech, Chinese voice, interruptible) |
 | 🚀 **Free flight + dashboard** | First-person spaceship mode (WASD/QE, Shift boost), speed/position HUD, mini-map radar, auto-deceleration near planets |
 | 🌐 **Real-time multi-planet view** | Simultaneous inner-planet view + orbital trails + real-time distance readout |
@@ -56,6 +57,10 @@ Pick any planet → the info card shows its **real ephemeris for today** (actual
 | Responsive on phones | Toddler level |
 |---|---|
 | ![Mobile](screenshots/06-mobile-responsive.png) | ![Toddler](screenshots/05-kid-level.png) |
+
+**Projection mode** — the same card, sized for a classroom projector:
+
+![Projection mode](screenshots/07-projection-mode.png)
 
 ---
 
