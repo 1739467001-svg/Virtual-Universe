@@ -46,10 +46,13 @@ function setBusy(busy) {
   els.quizBtn.disabled = busy;
 }
 
-// 来源标签：在线 = 模型名；离线 = 站内知识库（诚实标注）
-function sourceTag(source) {
+// 来源标签：在线 = 模型名；离线 = 站内知识库（诚实标注）；缓存 = 说明来自本地缓存
+function sourceTag(source, cached) {
   if (source === "offline") {
     return `<div class="ai-tag ai-tag-offline">📚 站内知识库 · 离线兜底</div>`;
+  }
+  if (cached || source === "cache") {
+    return `<div class="ai-tag ai-tag-ai">💾 ${escapeHtml(source === "cache" ? "本地缓存" : source)} · 10 分钟内复用</div>`;
   }
   return `<div class="ai-tag ai-tag-ai">🤖 ${escapeHtml(source)} 生成</div>`;
 }
@@ -71,8 +74,12 @@ async function runExplain() {
       onChannel: (name) => {
         if (seq === explainSeq) els.output.innerHTML = `<span class="ai-status">🛰 正在通过 ${escapeHtml(name)} 生成讲解…</span>`;
       },
-      onRetry: (name, n) => {
-        if (seq === explainSeq) els.output.innerHTML = `<span class="ai-status">🛰 ${escapeHtml(name)} 信号不稳，第 ${n} 次重试…</span>`;
+      onRetry: (name, n, rateLimited) => {
+        if (seq === explainSeq) {
+          els.output.innerHTML = rateLimited
+            ? `<span class="ai-status">⏳ 免费通道限流中（每 IP 每 45 秒 1 次），正在等待后重试…</span>`
+            : `<span class="ai-status">🛰 ${escapeHtml(name)} 信号不稳，第 ${n} 次重试…</span>`;
+        }
       },
     });
     if (seq !== explainSeq) return; // 已切到其他天体，丢弃过期响应
@@ -80,7 +87,7 @@ async function runExplain() {
       res.source === "offline"
         ? `<p class="ai-note">在线 AI 通道暂时不可达，已自动切换到站内知识库（内容同样来自本项目的真实天文数据）。</p>`
         : "";
-    els.output.innerHTML = `${sourceTag(res.source)}<p>${escapeHtml(res.text)}</p>${note}`;
+    els.output.innerHTML = `${sourceTag(res.source, res.cached)}<p>${escapeHtml(res.text)}</p>${note}`;
     markExplained(currentBody);
     renderReport();
   } catch (e) {
@@ -142,14 +149,20 @@ async function runQuiz() {
       onChannel: (name) => {
         if (seq === quizSeq) els.quiz.innerHTML = `<span class="ai-status">⭐ 正在通过 ${escapeHtml(name)} 出题…</span>`;
       },
-      onRetry: (name, n) => {
-        if (seq === quizSeq) els.quiz.innerHTML = `<span class="ai-status">🛰 ${escapeHtml(name)} 信号不稳，第 ${n} 次重试…</span>`;
+      onRetry: (name, n, rateLimited) => {
+        if (seq === quizSeq) {
+          els.quiz.innerHTML = rateLimited
+            ? `<span class="ai-status">⏳ 免费通道限流中（每 IP 每 45 秒 1 次），正在等待后重试…</span>`
+            : `<span class="ai-status">🛰 ${escapeHtml(name)} 信号不稳，第 ${n} 次重试…</span>`;
+        }
       },
     });
     if (seq !== quizSeq) return;
     const tag =
       res.source === "offline"
         ? `<div class="ai-tag ai-tag-offline">📚 站内题库 · 离线兜底</div>`
+        : res.cached || res.source === "cache"
+        ? `<div class="ai-tag ai-tag-ai">💾 本地缓存 · 10 分钟内复用</div>`
         : `<div class="ai-tag ai-tag-ai">🤖 ${escapeHtml(res.source)} 出题</div>`;
     els.quiz.innerHTML = tag;
     renderQuiz(res.items);

@@ -17,6 +17,14 @@ const KEY_STORE = "solarTales.openrouterKey";
 const MODEL_STORE = "solarTales.openrouterModel";
 const DEFAULT_OPENROUTER_MODEL = "gpt-4o-mini";
 
+// 免费通道的频率限制：Pollinations 匿名档为「每 IP 每 45 秒 1 次」，
+// 超频会返回 402 (Free limit reached) 或 503。据此采用更长的退避与本地缓存。
+const RATE_LIMIT_CODES = new Set([402, 429]);
+const RATE_LIMIT_BACKOFF_MS = [8000, 20000, 40000]; // 限流专用退避阶梯
+const NORMAL_BACKOFF_MS = [2500, 5000];
+const CACHE_TTL_MS = 10 * 60 * 1000; // 同一星球同一档位 10 分钟内复用结果
+const CACHE_PREFIX = "solarTales.cache.";
+
 export const LEVELS = {
   kid: { label: "🧒 幼儿", age: "5-6 岁", tone: "用最简单的词，多打比方，句子很短，可以有一点点拟人化，不超过 120 字" },
   primary: { label: "🎓 小学", age: "8-12 岁", tone: "准确又生动，可以包含 1-2 个惊人的数字对比，不超过 180 字" },
@@ -87,7 +95,12 @@ async function callPollinations(prompt) {
       signal: t.signal,
       headers: { Accept: "text/plain" },
     });
-    if (res.status === 503 || res.status === 429) throw new Error(`服务繁忙（${res.status}）`);
+    if (RATE_LIMIT_CODES.has(res.status)) {
+      const e = new Error(`通道限流（${res.status}）`);
+      e.rateLimited = true;
+      throw e;
+    }
+    if (res.status === 503) throw new Error(`服务繁忙（503）`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = (await res.text()).trim();
     if (!text) throw new Error("空响应");
@@ -125,7 +138,36 @@ async function callOpenRouter(prompt, cfg) {
   }
 }
 
-// 通道链：依次尝试，onRetry(通道名, 第几次) 用于 UI 提示
+// ---------- 本地缓存（避开免费通道的 45 秒限流）----------
+function cacheKey(scope, body, levelKey) {
+  return `${CACHE_PREFIX}${scope}.${String(body.enName || body.name)}.${levelKey || "default"}`;
+}
+
+function readCache(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const hit = JSON.parse(raw);
+    if (!hit || typeof hit.text !== "string") return null;
+    if (Date.now() - (hit.ts || 0) > CACHE_TTL_MS) {
+      localStorage.removeItem(key);
+      return null;
+    }
+    return hit;
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeCache(key, text, channel) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ text, channel, ts: Date.now() }));
+  } catch (e) {
+    /* 存储不可用时忽略缓存 */
+  }
+}
+
+// 通道链：依次尝试，onRetry(通道名, 第几次, 是否限流) 用于 UI 提示
 async function runChain(prompt, { onRetry, onChannel } = {}) {
   const cfg = getOpenRouterConfig();
   const channels = [
@@ -145,8 +187,11 @@ async function runChain(prompt, { onRetry, onChannel } = {}) {
       } catch (e) {
         lastErr = e;
         if (i < AI_RETRIES) {
-          if (onRetry) onRetry(ch.name, i + 1);
-          await new Promise((r) => setTimeout(r, 2500 * (i + 1))); // 2.5s → 5s 退避
+          if (onRetry) onRetry(ch.name, i + 1, !!e.rateLimited);
+          // 限流用更长的退避阶梯，普通错误用短退避
+          const ladder = e.rateLimited ? RATE_LIMIT_BACKOFF_MS : NORMAL_BACKOFF_MS;
+          const wait = ladder[Math.min(i, ladder.length - 1)];
+          await new Promise((r) => setTimeout(r, wait));
         }
       }
     }
@@ -156,10 +201,16 @@ async function runChain(prompt, { onRetry, onChannel } = {}) {
 }
 
 // ---------- 对外 API ----------
-// 返回 { text, source }，source ∈ "pollinations" | "openrouter" | "offline"
+// 返回 { text, source }，source ∈ "pollinations" | "openrouter" | "offline" | "cache"
 export async function aiExplain(body, levelKey, { onRetry, onChannel } = {}) {
+  // 命中缓存 → 直接返回，不占用免费通道的限流额度
+  const ck = cacheKey("explain", body, levelKey);
+  const hit = readCache(ck);
+  if (hit) return { text: hit.text, source: hit.channel || "cache", cached: true };
+
   try {
     const r = await runChain(explainPrompt(body, levelKey), { onRetry, onChannel });
+    writeCache(ck, r.text, r.channel);
     return { text: r.text, source: r.channel };
   } catch (e) {
     // 所有在线通道失败 → 降级到站内知识库（内容依然来自站内真实数据）
@@ -168,6 +219,12 @@ export async function aiExplain(body, levelKey, { onRetry, onChannel } = {}) {
 }
 
 export async function aiQuiz(body, { onRetry, onChannel } = {}) {
+  const ck = cacheKey("quiz", body, "q");
+  const hit = readCache(ck);
+  if (hit && Array.isArray(hit.items)) {
+    return { items: hit.items, source: hit.channel || "cache", cached: true };
+  }
+
   try {
     const r = await runChain(quizPrompt(body), { onRetry, onChannel });
     const m = r.text.match(/\[[\s\S]*\]/);
@@ -177,7 +234,9 @@ export async function aiQuiz(body, { onRetry, onChannel } = {}) {
       .filter((t) => t && Array.isArray(t.options) && t.options.length === 4 && Number.isInteger(t.answer))
       .map((t) => ({ q: String(t.q), options: t.options.map(String), answer: t.answer, explain: String(t.explain || "") }));
     if (!clean.length) throw new Error("题目结构不完整");
-    return { items: clean.slice(0, 3), source: r.channel };
+    const items = clean.slice(0, 3);
+    writeCache(ck, items, r.channel);
+    return { items, source: r.channel };
   } catch (e) {
     const items = offlineQuiz(body);
     if (!items.length) throw e;

@@ -89,6 +89,18 @@ Open <http://localhost:8000>.
 
 **Honest labeling:** content produced by channel ①/② is tagged `🤖 <model> 生成`; fallback content is tagged `📚 站内知识库 · 离线兜底` with an explicit note. **Fallback output is never presented as live AI output.**
 
+### The free tier's real limit — and the design that answers it
+
+While evaluating, I measured the free tier's hard constraint: **one reply per IP per 45 seconds**; exceeding it returns `402` / `503`. That is exactly the situation a reviewer triggers by clicking through several planets. Three design decisions answer it:
+
+| Measure | Effect |
+|---|---|
+| **Result cache** (`localStorage`, 10-minute TTL, keyed by body + level) | Re-opening the same planet costs no quota and returns instantly — labelled `💾 本地缓存` |
+| **Rate-limit-aware backoff** (8 s → 20 s → 40 s, vs 2.5 s → 5 s for ordinary errors) | Waits out the limit window instead of hammering the endpoint |
+| **Visible rate-limit state** | The UI says `⏳ 免费通道限流中（每 IP 每 45 秒 1 次）…` so the user knows what is happening |
+
+An optional OpenRouter key removes the constraint entirely for anyone who has one.
+
 ### Anti-hallucination by construction
 
 The prompt **injects the app's own facts** (`src/data.js` — description + real parameters) and instructs the model to use *only* those. Verified in practice: the Mars explanation returned *1.52 AU / 687 days / 25.2° / 2 moons / Olympus Mons* — every number matches the in-app data, none invented.
